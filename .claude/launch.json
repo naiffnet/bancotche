@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "start",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "env": { "PORT": "3210", "MDNS": "0", "PIN": "0000", "DADOS_DIR": "dados/preview" },
+      "port": 3210
+    }
+  ]
+}

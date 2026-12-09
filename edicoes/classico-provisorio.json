@@ -1,0 +1,703 @@
+{
+  "nomeCartas": "Notícias",
+  "id": "classico-provisorio",
+  "nome": "Banco Imobiliário Clássico (provisório)",
+  "fabricante": "Estrela",
+  "codigo": "",
+  "codigoBarras": "",
+  "dinheiro": "eletronico",
+  "verificado": false,
+  "observacao": "Tabuleiro clássico (Leblon, Copacabana, Companhias) com valores PROVISÓRIOS em escala x10. Não é o Super Banco Imobiliário; fica disponível para comparação e é usado pelos testes automáticos.",
+  "regrasPadrao": {
+    "saldoInicial": 25000,
+    "salario": 2000,
+    "fianca": 500,
+    "jurosHipoteca": 20
+  },
+  "grupos": {
+    "rosa": {
+      "nome": "Rosa",
+      "cor": "#d81b60"
+    },
+    "azulClaro": {
+      "nome": "Azul-claro",
+      "cor": "#4fc3f7"
+    },
+    "lilas": {
+      "nome": "Lilás",
+      "cor": "#ab47bc"
+    },
+    "laranja": {
+      "nome": "Laranja",
+      "cor": "#fb8c00"
+    },
+    "vermelho": {
+      "nome": "Vermelho",
+      "cor": "#e53935"
+    },
+    "amarelo": {
+      "nome": "Amarelo",
+      "cor": "#fdd835"
+    },
+    "verde": {
+      "nome": "Verde",
+      "cor": "#43a047"
+    },
+    "azulEscuro": {
+      "nome": "Azul-escuro",
+      "cor": "#1e40af"
+    }
+  },
+  "casas": [
+    {
+      "nome": "Ponto de Partida",
+      "tipo": "inicio"
+    },
+    {
+      "nome": "Leblon",
+      "tipo": "propriedade",
+      "grupo": "rosa",
+      "preco": 600,
+      "precoCasa": 500,
+      "hipoteca": 300,
+      "aluguel": [
+        20,
+        100,
+        300,
+        900,
+        1600,
+        2500
+      ]
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Av. Presidente Vargas",
+      "tipo": "propriedade",
+      "grupo": "rosa",
+      "preco": 600,
+      "precoCasa": 500,
+      "hipoteca": 300,
+      "aluguel": [
+        40,
+        200,
+        600,
+        1800,
+        3200,
+        4500
+      ]
+    },
+    {
+      "nome": "Imposto de Renda",
+      "tipo": "imposto",
+      "valor": 2000
+    },
+    {
+      "nome": "Companhia Ferroviária",
+      "tipo": "empresa",
+      "preco": 2000,
+      "hipoteca": 1000,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Av. N. Sra. de Copacabana",
+      "tipo": "propriedade",
+      "grupo": "rosa",
+      "preco": 1000,
+      "precoCasa": 500,
+      "hipoteca": 500,
+      "aluguel": [
+        60,
+        300,
+        900,
+        2700,
+        4000,
+        5500
+      ]
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Av. Brigadeiro Faria Lima",
+      "tipo": "propriedade",
+      "grupo": "azulClaro",
+      "preco": 1000,
+      "precoCasa": 500,
+      "hipoteca": 500,
+      "aluguel": [
+        60,
+        300,
+        900,
+        2700,
+        4000,
+        5500
+      ]
+    },
+    {
+      "nome": "Av. Rebouças",
+      "tipo": "propriedade",
+      "grupo": "azulClaro",
+      "preco": 1200,
+      "precoCasa": 500,
+      "hipoteca": 600,
+      "aluguel": [
+        80,
+        400,
+        1000,
+        3000,
+        4500,
+        6000
+      ]
+    },
+    {
+      "nome": "Prisão / Visita",
+      "tipo": "prisao"
+    },
+    {
+      "nome": "Av. 9 de Julho",
+      "tipo": "propriedade",
+      "grupo": "azulClaro",
+      "preco": 1400,
+      "precoCasa": 500,
+      "hipoteca": 700,
+      "aluguel": [
+        100,
+        500,
+        1500,
+        4500,
+        6250,
+        7500
+      ]
+    },
+    {
+      "nome": "Companhia de Viação",
+      "tipo": "empresa",
+      "preco": 1500,
+      "hipoteca": 750,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Av. Europa",
+      "tipo": "propriedade",
+      "grupo": "lilas",
+      "preco": 1400,
+      "precoCasa": 1000,
+      "hipoteca": 700,
+      "aluguel": [
+        100,
+        500,
+        1500,
+        4500,
+        6250,
+        7500
+      ]
+    },
+    {
+      "nome": "Rua Augusta",
+      "tipo": "propriedade",
+      "grupo": "lilas",
+      "preco": 1600,
+      "precoCasa": 1000,
+      "hipoteca": 800,
+      "aluguel": [
+        120,
+        600,
+        1800,
+        5000,
+        7000,
+        9000
+      ]
+    },
+    {
+      "nome": "Companhia de Táxi",
+      "tipo": "empresa",
+      "preco": 2000,
+      "hipoteca": 1000,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Av. Pacaembu",
+      "tipo": "propriedade",
+      "grupo": "lilas",
+      "preco": 1800,
+      "precoCasa": 1000,
+      "hipoteca": 900,
+      "aluguel": [
+        140,
+        700,
+        2000,
+        5500,
+        7500,
+        9500
+      ]
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Interlagos",
+      "tipo": "propriedade",
+      "grupo": "laranja",
+      "preco": 1800,
+      "precoCasa": 1000,
+      "hipoteca": 900,
+      "aluguel": [
+        140,
+        700,
+        2000,
+        5500,
+        7500,
+        9500
+      ]
+    },
+    {
+      "nome": "Morumbi",
+      "tipo": "propriedade",
+      "grupo": "laranja",
+      "preco": 2000,
+      "precoCasa": 1000,
+      "hipoteca": 1000,
+      "aluguel": [
+        160,
+        800,
+        2200,
+        6000,
+        8000,
+        10000
+      ]
+    },
+    {
+      "nome": "Parada Livre",
+      "tipo": "livre"
+    },
+    {
+      "nome": "Flamengo",
+      "tipo": "propriedade",
+      "grupo": "vermelho",
+      "preco": 2200,
+      "precoCasa": 1500,
+      "hipoteca": 1100,
+      "aluguel": [
+        180,
+        900,
+        2500,
+        7000,
+        8750,
+        10500
+      ]
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Botafogo",
+      "tipo": "propriedade",
+      "grupo": "vermelho",
+      "preco": 2200,
+      "precoCasa": 1500,
+      "hipoteca": 1100,
+      "aluguel": [
+        180,
+        900,
+        2500,
+        7000,
+        8750,
+        10500
+      ]
+    },
+    {
+      "nome": "Av. Brasil",
+      "tipo": "propriedade",
+      "grupo": "amarelo",
+      "preco": 2400,
+      "precoCasa": 1500,
+      "hipoteca": 1200,
+      "aluguel": [
+        200,
+        1000,
+        3000,
+        7500,
+        9250,
+        11000
+      ]
+    },
+    {
+      "nome": "Companhia de Navegação",
+      "tipo": "empresa",
+      "preco": 2000,
+      "hipoteca": 1000,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Av. Paulista",
+      "tipo": "propriedade",
+      "grupo": "amarelo",
+      "preco": 2600,
+      "precoCasa": 1500,
+      "hipoteca": 1300,
+      "aluguel": [
+        220,
+        1100,
+        3300,
+        8000,
+        9750,
+        11500
+      ]
+    },
+    {
+      "nome": "Jardim Europa",
+      "tipo": "propriedade",
+      "grupo": "amarelo",
+      "preco": 2600,
+      "precoCasa": 1500,
+      "hipoteca": 1300,
+      "aluguel": [
+        220,
+        1100,
+        3300,
+        8000,
+        9750,
+        11500
+      ]
+    },
+    {
+      "nome": "Companhia de Aviação",
+      "tipo": "empresa",
+      "preco": 1500,
+      "hipoteca": 750,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Copacabana",
+      "tipo": "propriedade",
+      "grupo": "verde",
+      "preco": 2800,
+      "precoCasa": 2000,
+      "hipoteca": 1400,
+      "aluguel": [
+        240,
+        1200,
+        3600,
+        8500,
+        10250,
+        12000
+      ]
+    },
+    {
+      "nome": "Vá para a Prisão",
+      "tipo": "vaParaPrisao"
+    },
+    {
+      "nome": "Av. Vieira Souto",
+      "tipo": "propriedade",
+      "grupo": "verde",
+      "preco": 3000,
+      "precoCasa": 2000,
+      "hipoteca": 1500,
+      "aluguel": [
+        260,
+        1300,
+        3900,
+        9000,
+        11000,
+        12750
+      ]
+    },
+    {
+      "nome": "Av. Atlântica",
+      "tipo": "propriedade",
+      "grupo": "verde",
+      "preco": 3000,
+      "precoCasa": 2000,
+      "hipoteca": 1500,
+      "aluguel": [
+        260,
+        1300,
+        3900,
+        9000,
+        11000,
+        12750
+      ]
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Ipanema",
+      "tipo": "propriedade",
+      "grupo": "verde",
+      "preco": 3200,
+      "precoCasa": 2000,
+      "hipoteca": 1600,
+      "aluguel": [
+        280,
+        1500,
+        4500,
+        10000,
+        12000,
+        14000
+      ]
+    },
+    {
+      "nome": "Companhia de Táxi Aéreo",
+      "tipo": "empresa",
+      "preco": 2000,
+      "hipoteca": 1000,
+      "multiplicador": 40
+    },
+    {
+      "nome": "Notícias",
+      "tipo": "sorte"
+    },
+    {
+      "nome": "Jardim Paulista",
+      "tipo": "propriedade",
+      "grupo": "azulEscuro",
+      "preco": 3500,
+      "precoCasa": 2000,
+      "hipoteca": 1750,
+      "aluguel": [
+        350,
+        1750,
+        5000,
+        11000,
+        13000,
+        15000
+      ]
+    },
+    {
+      "nome": "Lucros ou Dividendos",
+      "tipo": "lucro",
+      "valor": 2000
+    },
+    {
+      "nome": "Brooklin",
+      "tipo": "propriedade",
+      "grupo": "azulEscuro",
+      "preco": 4000,
+      "precoCasa": 2000,
+      "hipoteca": 2000,
+      "aluguel": [
+        500,
+        2000,
+        6000,
+        14000,
+        17000,
+        20000
+      ]
+    }
+  ],
+  "cartasSorte": [
+    {
+      "tipo": "sorte",
+      "titulo": "Prêmio na Loteria",
+      "texto": "Você ganhou o primeiro prêmio na loteria! Receba do Banco:",
+      "efeito": "receber",
+      "valor": 2000
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Herança Inesperada",
+      "texto": "Um parente distante deixou uma herança para você. Receba:",
+      "efeito": "receber",
+      "valor": 1500
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Restituição do IR",
+      "texto": "Sua declaração caiu na restituição rápida. Receba do Banco:",
+      "efeito": "receber",
+      "valor": 1000
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Dividendos em Alta",
+      "texto": "Suas ações dispararam na bolsa hoje! Receba do Banco:",
+      "efeito": "receber",
+      "valor": 1200
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Venda de Antiguidade",
+      "texto": "Você vendeu um item raro em leilão. Receba do Banco:",
+      "efeito": "receber",
+      "valor": 800
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Prêmio de Arquitetura",
+      "texto": "Seu projeto imobiliário ganhou destaque nacional. Receba:",
+      "efeito": "receber",
+      "valor": 500
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Feliz Aniversário!",
+      "texto": "Hoje é seu aniversário! Cada jogador deve te dar de presente:",
+      "efeito": "receberDeTodos",
+      "valor": 500
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Aposta Ganha",
+      "texto": "Você venceu o bolão da mesa! Receba de cada jogador:",
+      "efeito": "receberDeTodos",
+      "valor": 300
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Avance ao Início",
+      "texto": "Vento a favor! Avance diretamente até o Ponto de Partida e receba seu salário.",
+      "efeito": "irInicio"
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Saída Livre da Prisão",
+      "texto": "Guarde esta carta! Ela pode ser usada para sair da Prisão sem pagar fiança.",
+      "efeito": "cartaSaida"
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Habeas Corpus",
+      "texto": "Ordem judicial a seu favor! Guarde para usar como Saída Livre da Prisão.",
+      "efeito": "cartaSaida"
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Bônus de Aluguel",
+      "texto": "Seus inquilinos pagaram adiantado! Receba do Banco:",
+      "efeito": "receber",
+      "valor": 750
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Atalho no Trânsito",
+      "texto": "A avenida estava livre! Avance 3 casas no tabuleiro.",
+      "efeito": "andar",
+      "passos": 3
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Visita ao Brooklin",
+      "texto": "Convite VIP! Avance até o Brooklin (se passar pelo Início, receba salário).",
+      "efeito": "avancarPara",
+      "destino": 39
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Passeio em Copacabana",
+      "texto": "Dia de sol no Rio! Avance até Copacabana (se passar pelo Início, receba salário).",
+      "efeito": "avancarPara",
+      "destino": 29
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Multa de Trânsito",
+      "texto": "Você avançou o sinal vermelho na avenida. Pague ao Banco:",
+      "efeito": "pagar",
+      "valor": 500
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Conserto do Carro",
+      "texto": "O motor fundiu no meio do caminho. Pague a oficina:",
+      "efeito": "pagar",
+      "valor": 1000
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Despesas Médicas",
+      "texto": "Consulta e exames particulares de emergência. Pague ao Banco:",
+      "efeito": "pagar",
+      "valor": 1500
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Reforma Urgente",
+      "texto": "Vazamento no telhado dos seus imóveis! Pague ao Banco:",
+      "efeito": "pagar",
+      "valor": 1200
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Imposto Extraordinário",
+      "texto": "Taxa municipal inesperada sobre grandes fortunas. Pague:",
+      "efeito": "pagar",
+      "valor": 2000
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Conta do Restaurante",
+      "texto": "Você convidou os amigos e a conta veio salgada. Pague:",
+      "efeito": "pagar",
+      "valor": 600
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Eleito Síndico",
+      "texto": "Você foi eleito síndico do condomínio e prometeu benfeitorias! Pague a cada jogador:",
+      "efeito": "pagarATodos",
+      "valor": 500
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Festa por Sua Conta",
+      "texto": "Prometeu comemorar sua última compra! Pague a cada jogador:",
+      "efeito": "pagarATodos",
+      "valor": 300
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Vá para a Prisão",
+      "texto": "A fiscalização bateu na porta! Vá direto para a Prisão sem passar pelo Início.",
+      "efeito": "irPrisao"
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Ordem de Prisão",
+      "texto": "Irregularidade fiscal detectada! Vá imediatamente para a Prisão.",
+      "efeito": "irPrisao"
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Contramão!",
+      "texto": "Você pegou a rua errada. Volte 3 casas no tabuleiro.",
+      "efeito": "andar",
+      "passos": -3
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Pneu Furado",
+      "texto": "Atraso na viagem! Volte 2 casas no tabuleiro.",
+      "efeito": "andar",
+      "passos": -2
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Seguro Vencido",
+      "texto": "Renove o seguro das suas propriedades agora. Pague ao Banco:",
+      "efeito": "pagar",
+      "valor": 800
+    },
+    {
+      "tipo": "reves",
+      "titulo": "Taxa de Cartório",
+      "texto": "Documentação pendente nos seus títulos. Pague ao Banco:",
+      "efeito": "pagar",
+      "valor": 400
+    },
+    {
+      "tipo": "sorte",
+      "titulo": "Dia Tranquilo",
+      "texto": "Nada a pagar nem a receber hoje. Aproveite o descanso!",
+      "efeito": "nada"
+    }
+  ]
+}

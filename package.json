@@ -1,0 +1,19 @@
+{
+  "name": "banco-tche-local",
+  "version": "1.0.0",
+  "description": "Banco Tchê: jogo de banco imobiliário gaúcho e tradicionalista, 100% digital na rede local, com celular de cada jogador e painel na TV.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "optionalDependencies": {
+    "jpeg-js": "^0.4.4",
+    "qrcode": "^1.5.4",
+    "tesseract.js": "^7.0.0"
+  },
+  "private": true
+}
