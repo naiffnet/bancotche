@@ -16,6 +16,11 @@
   (() => {
     const STORAGE_PIN = 'bi_banco_pin';
     let pin = sessionStorage.getItem(STORAGE_PIN) || '';
+    // Selfie de um PIX: abre com o PIN do banqueiro no cabeçalho
+    document.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-comp]');
+      if (b) BI.abrirComprovante(b.dataset.comp, { pin });
+    });
     let autenticado = false;
     let estado = null;
     let editandoTab = false;
@@ -952,7 +957,7 @@
             <h2>📜 Extrato completo</h2>
             <div class="log">
               ${logs.map((l) => {
-                const link = l.comp ? `<a class="pix-comp-link" href="/api/comprovante/${BI.esc(l.comp)}" target="_blank">🤳 Ver selfie</a>` : '';
+                const link = l.comp ? `<button type="button" class="pix-comp-link" data-comp="${BI.esc(l.comp)}">🤳 Ver selfie</button>` : '';
                 return `<div class="${l.tipo}">${BI.esc(l.msg)}${link}</div>`;
               }).join('')}
             </div>

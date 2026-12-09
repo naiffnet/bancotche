@@ -108,7 +108,15 @@ label { display: block; font-size: .85rem; color: var(--mut); margin: 8px 0 4px;
 .pix-comp-link {
   display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px;
   background: var(--card2); color: var(--gold); font-size: .75rem; text-decoration: none;
+  border: 0; width: auto; min-height: 0; font-weight: 600; cursor: pointer; vertical-align: baseline;
 }
+.comp-modal {
+  position: fixed; inset: 0; z-index: 9000; background: rgba(0, 0, 0, .82);
+  display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out;
+}
+.comp-modal figure { margin: 0; text-align: center; }
+.comp-modal img { max-width: min(92vw, 520px); max-height: 78vh; border-radius: 14px; border: 3px solid var(--ok); }
+.comp-modal figcaption { margin-top: 8px; color: #e2e8f0; font-size: .85rem; }
 
 /* ---------- Cartas clássicas (Título de Posse, Ações, Sorte ou Revés) ---------- */
 .bi-carta {

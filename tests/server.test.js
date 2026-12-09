@@ -114,9 +114,17 @@ test('fluxo completo no servidor local (HTTP + fotos + banco + partida)', async 
   });
   assert.strictEqual(pixRes.status, 200);
   assert.ok(pixRes.data.pixId.startsWith('PIX-'));
-  const compRes = await fetch(`${BASE}/api/comprovante/${pixRes.data.pixId}`);
-  assert.strictEqual(compRes.status, 200);
-  assert.strictEqual(compRes.headers.get('content-type'), 'image/png');
+  const urlComp = `${BASE}/api/comprovante/${pixRes.data.pixId}`;
+  // Sem credencial, ou com token de quem não participou: recusado
+  assert.strictEqual((await fetch(urlComp)).status, 403);
+  assert.strictEqual((await fetch(urlComp, { headers: { 'X-Token': 'token-inventado' } })).status, 403);
+  // Quem enviou, quem recebeu e o banqueiro: liberado, sem cache
+  for (const headers of [{ 'X-Token': j1.data.token }, { 'X-Token': j2.data.token }, { 'X-Pin': PIN }]) {
+    const compRes = await fetch(urlComp, { headers });
+    assert.strictEqual(compRes.status, 200, `comprovante com ${Object.keys(headers)[0]}`);
+    assert.strictEqual(compRes.headers.get('content-type'), 'image/png');
+    assert.strictEqual(compRes.headers.get('cache-control'), 'private, no-store');
+  }
 
   // 8. SSE entrega estado inicial em tempo real
   const ac = new AbortController();

@@ -233,8 +233,42 @@ const BI = (() => {
     return turno.porTotal ? `${d[0] + d[1]} casas${dupla}` : `${d[0]} e ${d[1]}${dupla}`;
   }
 
+  /** Cor aceita dentro de style="...": #hex, rgb()/hsl() ou nome simples. Qualquer outra coisa vira cinza. */
+  const COR_SEGURA = /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([\d\s.,%]+\)|[a-z]{3,20})$/i;
   function corGrupo(estado, grupo) {
-    return estado?.edicao?.grupos?.[grupo]?.cor || '#64748b';
+    const cor = String(estado?.edicao?.grupos?.[grupo]?.cor || '');
+    return COR_SEGURA.test(cor) ? cor : '#64748b';
+  }
+
+  /**
+   * Abre a selfie de um PIX numa janela sobre a página. A imagem é buscada com o PIN do
+   * banqueiro ou o token do jogador no cabeçalho (o servidor recusa quem não participou do PIX).
+   */
+  async function abrirComprovante(pixId, cred = {}) {
+    const headers = {};
+    if (cred.pin) headers['X-Pin'] = cred.pin;
+    if (cred.token) headers['X-Token'] = cred.token;
+    let url;
+    try {
+      const r = await fetch(`/api/comprovante/${encodeURIComponent(pixId)}`, { headers, cache: 'no-store' });
+      if (!r.ok) {
+        const dados = await r.json().catch(() => ({}));
+        throw new Error(dados.erro || 'Não foi possível abrir a selfie.');
+      }
+      url = URL.createObjectURL(await r.blob());
+    } catch (e) {
+      toast(e.message, true);
+      return;
+    }
+    const fundo = document.createElement('div');
+    fundo.className = 'comp-modal';
+    fundo.innerHTML = `<figure><img alt="Selfie do PIX ${esc(pixId)}"><figcaption>🤳 ${esc(pixId)} · toque para fechar</figcaption></figure>`;
+    fundo.querySelector('img').src = url;
+    const fechar = () => { fundo.remove(); URL.revokeObjectURL(url); document.removeEventListener('keydown', tecla); };
+    const tecla = (ev) => { if (ev.key === 'Escape') fechar(); };
+    fundo.addEventListener('click', fechar);
+    document.addEventListener('keydown', tecla);
+    document.body.appendChild(fundo);
   }
 
   function prediosTexto(casas) {
@@ -1058,5 +1092,5 @@ const BI = (() => {
       <p class="mut" style="margin:6px 0 0;font-size:.75rem">Mais recentes no topo · ${ext.length} lançamento(s)${ext.length >= 200 ? ' (os mais antigos saem da lista)' : ''}.</p>`;
   }
 
-  return { livroCaixaHTML, CORES, DADOS_EMOJI, MODOS_DADOS, REACOES, animarReacao, animarDados, animarCaminhada, animarParada, fogos, confete, podioHTML, mostrarPodio, esconderPodio, somLigado, textoDados, enderecoHTML, regrasHTML, comoComprarHTML, iconeEmpresa, iconeCarta, textoVistoria, vistoriaStatusHTML, ocrVistoriaHTML, urlFotoVistoria, fmt, esc, toast, acao, estaEditando, conectar, avatarHTML, comprimirFoto, corGrupo, prediosTexto, posicaoGrid40, cartaPropriedadeHTML, cartaSorteHTML };
+  return { livroCaixaHTML, CORES, DADOS_EMOJI, MODOS_DADOS, REACOES, animarReacao, animarDados, animarCaminhada, animarParada, fogos, confete, podioHTML, mostrarPodio, esconderPodio, somLigado, textoDados, enderecoHTML, regrasHTML, comoComprarHTML, iconeEmpresa, iconeCarta, textoVistoria, vistoriaStatusHTML, ocrVistoriaHTML, urlFotoVistoria, fmt, esc, toast, acao, abrirComprovante, estaEditando, conectar, avatarHTML, comprimirFoto, corGrupo, prediosTexto, posicaoGrid40, cartaPropriedadeHTML, cartaSorteHTML };
 })();

@@ -338,9 +338,42 @@ function estatico(req, res, rota) {
   if (!arq.startsWith(PUBLICO)) return json(res, 403, { erro: 'Proibido' });
   fs.readFile(arq, (err, conteudo) => {
     if (err) return json(res, 404, { erro: 'Não encontrado' });
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(arq)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(arq)] || 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+      // Defesa extra contra HTML injetado: nada de <object>/<embed> nem troca do <base>
+      'Content-Security-Policy': "object-src 'none'; base-uri 'self'",
+    });
     res.end(conteudo);
   });
+}
+
+/** Responde com a imagem guardada como data URL (já validada por validarFoto ao chegar). */
+function enviarImagem(res, dataUrl, cache) {
+  const [cab, b64] = dataUrl.split(',');
+  res.writeHead(200, {
+    'Content-Type': cab.slice(5, cab.indexOf(';')),
+    'Cache-Control': cache,
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(Buffer.from(b64, 'base64'));
+}
+
+/**
+ * Selfie de um PIX: só o banqueiro (cabeçalho X-Pin) e quem enviou ou recebeu (X-Token).
+ * O código do PIX aparece no extrato e no histórico de todos, então ele sozinho não basta.
+ */
+function enviarComprovante(req, res, pixId) {
+  const comp = comprovantes[pixId];
+  if (!comp) return json(res, 404, { erro: 'Comprovante não encontrado' });
+  const ctx = contexto({ pin: req.headers['x-pin'], token: req.headers['x-token'] }, req.socket.remoteAddress || '?');
+  // Formato antigo (só a foto, sem saber de quem é): só o banqueiro vê
+  const ids = typeof comp === 'string' ? [] : comp.ids || [];
+  if (!ctx.isBanco && !(ctx.jogadorId && ids.includes(ctx.jogadorId))) {
+    return json(res, 403, { erro: 'Só o banqueiro e quem fez ou recebeu o PIX podem ver esta selfie.' });
+  }
+  enviarImagem(res, typeof comp === 'string' ? comp : comp.foto, 'private, no-store');
 }
 
 function validarFoto(foto, max = 2 * 1024 * 1024) {
@@ -563,7 +596,7 @@ async function tratarAcao(req, res) {
   if (tipo === 'sair' && resultado.removido) delete fotos[resultado.id];
   if (['entrar', 'foto', 'avatar', 'sair'].includes(tipo)) fotosMudaram = true;
   if (tipo === 'transferir' && corpo.selfie && resultado.pixId) {
-    comprovantes[resultado.pixId] = corpo.selfie;
+    comprovantes[resultado.pixId] = { foto: corpo.selfie, ids: [ctx.jogadorId, String(corpo.para)] };
     const chaves = Object.keys(comprovantes);
     if (chaves.length > 40) delete comprovantes[chaves[0]];
     comprovantesMudaram = true;
@@ -641,32 +674,24 @@ const servidor = http.createServer(async (req, res) => {
       const idFoto = rota.slice('/api/foto/'.length);
       const foto = fotos[idFoto] || (estado.podio && fotosPodio[idFoto]);
       if (!foto) return json(res, 404, { erro: 'Sem foto' });
-      const [cab, b64] = foto.split(',');
-      res.writeHead(200, { 'Content-Type': cab.slice(5, cab.indexOf(';')), 'Cache-Control': 'max-age=86400' });
-      return res.end(Buffer.from(b64, 'base64'));
+      // Foto de perfil: a TV mostra para todos, então não pede login. "private" impede
+      // que proxies guardem; a URL leva a versão (?v=), então trocar a foto não mostra a antiga.
+      return enviarImagem(res, foto, 'private, max-age=86400');
     }
     if (rota.startsWith('/api/comprovante/') && req.method === 'GET') {
-      const comp = comprovantes[rota.slice('/api/comprovante/'.length)];
-      if (!comp) return json(res, 404, { erro: 'Comprovante não encontrado' });
-      const [cab, b64] = comp.split(',');
-      res.writeHead(200, { 'Content-Type': cab.slice(5, cab.indexOf(';')), 'Cache-Control': 'max-age=86400' });
-      return res.end(Buffer.from(b64, 'base64'));
+      return enviarComprovante(req, res, rota.slice('/api/comprovante/'.length));
     }
     if (rota === '/api/vistoria/foto' && req.method === 'GET') {
       const v = estado.vistoria;
       if (!v || !fotoVistoria || fotoVistoria.id !== v.id || fotoVistoria.fotoV !== v.fotoV) {
         return json(res, 404, { erro: 'Sem foto do tabuleiro.' });
       }
-      const [cab, b64] = fotoVistoria.foto.split(',');
-      res.writeHead(200, { 'Content-Type': cab.slice(5, cab.indexOf(';')), 'Cache-Control': 'no-store' });
-      return res.end(Buffer.from(b64, 'base64'));
+      return enviarImagem(res, fotoVistoria.foto, 'no-store');
     }
     if (rota === '/api/tabnovo/foto' && req.method === 'GET') {
       const t = estado.novoTabuleiro;
       if (!t || !fotoTabNovo || fotoTabNovo.id !== t.id || fotoTabNovo.fotoV !== t.fotoV) return json(res, 404, { erro: 'Sem foto.' });
-      const [cab, b64] = fotoTabNovo.foto.split(',');
-      res.writeHead(200, { 'Content-Type': cab.slice(5, cab.indexOf(';')), 'Cache-Control': 'private, max-age=900' }); // a URL leva a versão da foto
-      return res.end(Buffer.from(b64, 'base64'));
+      return enviarImagem(res, fotoTabNovo.foto, 'private, max-age=900'); // a URL leva a versão da foto
     }
     if (rota.startsWith('/api/tabnovo/casa/') && req.method === 'GET') {
       const t = estado.novoTabuleiro;
