@@ -83,6 +83,26 @@ O tabuleiro salvo fica em `dados/edicoes-novas/` e aparece na lista para **Usar 
 
 O tabuleiro em `edicoes/super-120160.json` é o do Super Banco Imobiliário (22 imóveis + 6 empresas de Ações, casas de Notícias), montado com dados da internet: nomes confirmados na Wikipédia; ordem e valores do projeto GameBank. A lista `aConferir` no arquivo mostra os pontos duvidosos, e as cartas de Notícias ainda são genéricas. (O tabuleiro clássico antigo ficou em `edicoes/classico-provisorio.json`, usado pelos testes.) Antes de iniciar a partida, o banqueiro pode clicar em **✏️ Editar preços/casas do tabuleiro** em `/banco` para ajustar conforme os títulos de posse da sua caixa — as alterações ficam salvas automaticamente em `dados/edicao-editada.json`.
 
+## Organização do código
+
+```text
+server.js              servidor HTTP, tempo real (SSE), fotos e gravação em dados/
+src/engine.js          porta de entrada do motor de regras: aplicar() e visaoPublica()
+src/motor/
+  constantes.js        regras padrão, cores, avatares
+  nucleo.js            criação da partida, consultas e dinheiro (extrato)
+  permissoes.js        quem pode fazer cada ação
+  movimento.js         andar, prisão, casa onde parou, vez, fim de jogo, cartas
+  acoes/               uma função por ação: jogadores, partida, propriedades, negocios, vistoria
+src/consultor.js       Consultor IA (recomendação de compra)
+src/ocr.js, visao.js, leitorTabuleiro.js   leitura da foto do tabuleiro
+public/*.html          telas (só o HTML)
+public/js/             código de cada tela: jogador.js, banco.js, tv.js, inicio.js
+public/common.js       funções compartilhadas pelas telas
+```
+
+Para criar uma ação nova: escreva a função no arquivo certo de `src/motor/acoes/` (ela recebe `(s, a, ctx)`) e chame do celular/painel com `BI.acao({ tipo: 'nomeDaAcao', ... })`.
+
 ## Testes automatizados
 
 ```powershell

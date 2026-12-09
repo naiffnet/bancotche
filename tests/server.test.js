@@ -49,6 +49,7 @@ test('fluxo completo no servidor local (HTTP + fotos + banco + partida)', async 
   // 1. Páginas estáticas e avatares caricatos
   for (const rota of [
     '/', '/jogador', '/tv', '/banco', '/app.css', '/common.js', '/manifest.webmanifest',
+    '/js/jogador.js', '/js/banco.js', '/js/tv.js', '/js/inicio.js',
     '/avatares/policial.jpg', '/avatares/medica.jpg', '/avatares/chef.jpg',
     '/avatares/engenheira.jpg', '/avatares/empresario.jpg', '/avatares/piloto.jpg',
   ]) {
@@ -57,7 +58,9 @@ test('fluxo completo no servidor local (HTTP + fotos + banco + partida)', async 
   }
 
   // 1.5. Endereço único: a página inicial oferece os 3 papéis
-  const inicio = await (await fetch(`${BASE}/`)).text();
+  const paginaInicio = await (await fetch(`${BASE}/`)).text();
+  assert.ok(paginaInicio.includes('src="/js/inicio.js"'), 'início carrega js/inicio.js');
+  const inicio = paginaInicio + await (await fetch(`${BASE}/js/inicio.js`)).text(); // os botões são montados pelo script
   for (const link of ['href="/jogador"', 'href="/banco"', 'href="/tv"']) assert.ok(inicio.includes(link), `início deve ter ${link}`);
 
   // 2. Login do banqueiro
