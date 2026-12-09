@@ -1,110 +1,336 @@
-# 🐎 Banco Tchê (Rede Local)
+<div align="center">
 
-Jogo de banco imobiliário **gaúcho e tradicionalista**, 100% digital: no lugar das avenidas de São Paulo e do Rio, o tabuleiro tem ruas e lugares do Rio Grande do Sul (Rua da Praia, Parque Farroupilha, Acampamento Farroupilha, Rua Coberta de Gramado, Ruínas de São Miguel, Praia do Cassino…), ações de empresas gaúchas (Banrisul, Gerdau, Rissul, RBS, Vinícola Aurora e o próprio Banco Tchê) e cartas de **Notícias RBS / TVE** com tema tradicionalista (ENART, rodeio crioulo, Gre-Nal, geada, chimarrão derramado…). Roda no computador ligado ao Wi-Fi de casa, sem precisar de internet.
+# 🐎 Banco Tchê
 
-O tabuleiro fica em `edicoes/banco-tche.json` e é o padrão. As edições antigas (Super Banco Imobiliário e clássico) continuam em **📚 Inventário → Tabuleiros**.
+**O banco imobiliário gaúcho, 100% digital, que roda no Wi-Fi de casa.**
 
-> **Foto da rua na TV:** quando um jogador para numa casa, a TV mostra a casa em tela cheia (nome, cidade, descrição, preço ou dono). As 22 casas de rua/lugar já têm foto em `public/img/casas/` (campo `imagem`), baixadas do Wikimedia Commons com licença livre; a foto aparece com zoom lento e o crédito do autor no canto (lista completa em `public/img/casas/CREDITOS.md`). Para trocar uma foto, substitua o `.jpg` mantendo o nome. Casa sem foto mostra um cartão ilustrado na cor do grupo.
+Cada jogador usa o próprio celular como carteira, a TV mostra o tabuleiro ao vivo,
+e um computador da casa faz o papel do banco. Não precisa de internet nem de conta em lugar nenhum.
 
-> **Controle do banqueiro:** as fotos das casas na TV e as reações (emojis) dos jogadores podem ser desligadas. Antes da partida, nos checks de **⚙️ Regras da partida**; durante o jogo, no cartão **📺 Efeitos na TV** da aba Controle, que vale na hora. Com as reações desligadas, o botão 😀 some dos celulares.
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
+![Dependências](https://img.shields.io/badge/depend%C3%AAncias%20obrigat%C3%B3rias-0-brightgreen)
+![Testes](https://img.shields.io/badge/testes-49%20passando-success)
+![Rede local](https://img.shields.io/badge/roda%20em-rede%20local-0ea5e9)
+![Idioma](https://img.shields.io/badge/idioma-pt--BR-009c3b)
 
-> **Fim de jogo:** quando a partida termina (banqueiro encerra, só sobra um jogador ou acaba o limite de rodadas), a TV mostra o **pódio** em tela cheia (3º, 2º e 1º sobem, coroa no vencedor, fogos e confete) e o servidor **apaga tudo**: jogadores, jogadas, fotos, extratos, comprovantes e o Desfazer. Todas as conexões são derrubadas e as telas recarregam do zero. Ficam só as regras e o tabuleiro escolhidos pelo banqueiro. O pódio some quando alguém entra na próxima partida ou quando o banqueiro toca em **✖️ Tirar o pódio da TV**.
+<img src="docs/img/tv.jpg" alt="Tela da TV: tabuleiro com as 40 casas, peões, carta de Notícias sorteada, ranking dos jogadores e últimas jogadas" width="820">
 
-## Como iniciar
+</div>
 
-No terminal, dentro da pasta do projeto:
+---
+
+## Sumário
+
+- [O que é](#o-que-é)
+- [Destaques](#destaques)
+- [As três telas](#as-três-telas)
+- [Começando](#começando)
+- [Como jogar](#como-jogar)
+- [Recursos em detalhe](#recursos-em-detalhe)
+- [Arquitetura](#arquitetura)
+- [API HTTP](#api-http)
+- [Segurança e privacidade](#segurança-e-privacidade)
+- [Testes](#testes)
+- [Créditos](#créditos)
+
+---
+
+## O que é
+
+No lugar das avenidas de São Paulo e do Rio, o tabuleiro tem **ruas e lugares do Rio Grande do Sul**: Rua da Praia, Parque Farroupilha, Acampamento Farroupilha, Rua Coberta de Gramado, Ruínas de São Miguel, Praia do Cassino… As companhias são **empresas gaúchas** (Banrisul, Gerdau, Rissul, RBS, Vinícola Aurora e o próprio Banco Tchê), e as cartas de **Notícias RBS / TVE** têm tema tradicionalista: ENART, rodeio crioulo, Gre-Nal, geada, chimarrão derramado…
+
+O jogo substitui a maquininha e o dinheiro de papel: o servidor aplica as regras, cobra aluguéis, paga salário, sorteia as cartas e mantém o extrato de cada jogador. Os dados e os peões podem continuar sendo os físicos, na mesa, ou ir para o app.
+
+## Destaques
+
+|     |     |
+| --- | --- |
+| 📱 **Carteira no celular** | Saldo, bens, compra, construção, hipoteca, PIX entre jogadores e extrato completo. |
+| 📺 **Tabuleiro na TV** | 40 casas ao vivo, ranking, dados rolando, foto da casa onde o peão parou, reações e pódio com fogos. |
+| 🏦 **Painel do banqueiro** | Regras da partida, movimento dos jogadores, cofre de títulos, aprovação de obras e **↩️ Desfazer**. |
+| 🤖 **Consultor** | Recomenda comprar ou não cada imóvel, conforme o perfil do jogador (conservador, equilibrado ou agressivo), detectado pelo jeito de jogar. |
+| 📸 **Vistoria pela foto** | Fotografe o tabuleiro físico: o servidor lê as casas por OCR, acha os peões pela cor e propõe a correção, que todos aprovam no celular. |
+| 🗺️ **Tabuleiro novo pela foto** | Fotografe outro tabuleiro vazio e o servidor monta a edição: nomes, preços e grupos de cor. |
+| 🔌 **Sem internet** | Node.js puro, tempo real por Server-Sent Events, endereço `http://bancotche.local` anunciado por mDNS próprio. |
+| 💾 **À prova de queda** | A partida é salva em disco a cada jogada, com backup automático; se o computador reiniciar, o jogo continua de onde parou. |
+
+## As três telas
+
+<table>
+  <tr>
+    <th>📱 Jogador (celular)</th>
+    <th>🏦 Banqueiro</th>
+  </tr>
+  <tr>
+    <td align="center" valign="top"><img src="docs/img/celular.jpg" alt="Celular da jogadora Ana: título de posse do Parque da Guarita à venda e o Consultor recomendando comprar" width="300"></td>
+    <td align="center" valign="top"><img src="docs/img/banqueiro.png" alt="Painel do banqueiro: compra pendente, movimento registrado e controle dos dados virtuais" width="420"></td>
+  </tr>
+  <tr>
+    <td valign="top">Título de posse da casa onde o peão parou, com o Consultor dizendo se vale a compra. Abas de Vez, Bens, PIX e Perfil (extrato).</td>
+    <td valign="top">Resolve pendências pelo jogador, informa o movimento dos dados físicos, liga os dados virtuais, administra cartas e jogadores.</td>
+  </tr>
+</table>
+
+A **TV** (imagem do topo) é só leitura: abre no navegador da Google TV ou de qualquer tela e se atualiza sozinha.
+
+## Começando
+
+### Requisitos
+
+- **Node.js 18 ou mais novo** ([nodejs.org](https://nodejs.org), versão LTS).
+- Um computador e os celulares **no mesmo Wi-Fi**. A TV é opcional.
+
+### Iniciar
+
+No Windows, basta dar **dois cliques em `iniciar.bat`**. Ele confere se o Node está instalado, instala os complementos na primeira vez e sobe o servidor.
+
+Em qualquer sistema:
 
 ```powershell
+npm install   # opcional: QR Code e leitura da foto do tabuleiro
 node server.js
 ```
 
-O terminal vai mostrar:
-- **Endereço único:** `http://bancotche.local` — abre uma tela inicial onde cada um escolhe **Jogador**, **Banqueiro** ou **TV** (o QR Code também leva para lá).
-  - O servidor anuncia o nome `bancotche.local` na rede (mDNS) e usa a porta 80, então não precisa de número. Para outro nome: `$env:NOME_LOCAL="festa"; node server.js` → `http://festa.local`.
-  - Se a porta 80 estiver ocupada, ele usa a 3210 (`http://bancotche.local:3210`).
-  - Aparelhos antigos que não entendem `.local` (Android 11 ou anterior, algumas TVs) entram pelo QR Code, que usa sempre o IP por baixo dos panos. As telas e o terminal mostram só `bancotche.local` (o IP só aparece se o nome não puder ser anunciado na rede). Se aparecer `:3210` no endereço, é porque outro programa (geralmente um servidor do jogo esquecido aberto) está usando a porta 80: feche-o e inicie de novo.
-- **PIN do Banqueiro:** 4 dígitos, sorteado a cada início (você pode fixar um PIN com `$env:PIN="4821"; node server.js`)
-- Atalhos diretos, se preferir: `/jogador`, `/banco` e `/tv`.
+O terminal mostra o endereço e o **PIN do banqueiro** (4 dígitos, sorteado a cada início):
 
-> Todos os celulares, o computador e a Google TV precisam estar no **mesmo Wi-Fi**. Se o Firewall do Windows perguntar, clique em **Permitir acesso** em redes privadas.
+```text
+  ==============================================
+   BANCO TCHÊ — servidor local
+  ==============================================
+   ENDEREÇO:             http://bancotche.local
+   Lá cada um escolhe: Jogador, Banqueiro ou TV.
+
+   PIN do banqueiro:     4821
+  ==============================================
+```
+
+Todos abrem **`http://bancotche.local`** (ou leem o QR Code da TV) e escolhem **Jogador**, **Banqueiro** ou **TV**. Atalhos diretos: `/jogador`, `/banco` e `/tv`.
+
+> [!TIP]
+> Se o Firewall do Windows perguntar, clique em **Permitir acesso** em redes privadas.
+> Aparelhos antigos que não entendem `.local` (Android 11 ou anterior, algumas TVs) entram pelo QR Code, que usa o IP do computador.
+
+### Configuração (variáveis de ambiente)
+
+| Variável | Padrão | Para que serve |
+| --- | --- | --- |
+| `PIN` | sorteado | Fixa o PIN do banqueiro (ex.: `$env:PIN="4821"; node server.js`). |
+| `PORT` | `80` → `3210` | Porta HTTP. Sem ela, tenta a 80 (endereço sem `:número`) e cai para a 3210 se estiver ocupada. |
+| `NOME_LOCAL` | `bancotche` | Nome na rede: `festa` vira `http://festa.local`. |
+| `MDNS` | ligado | `MDNS=0` desliga o anúncio do nome `.local`. |
+| `HOST_IP` | detectado | Força o IP usado no QR Code (útil com várias placas de rede). |
+| `DADOS_DIR` | `./dados` | Pasta onde a partida, as fotos e os tabuleiros novos são salvos. |
 
 ## Como jogar
 
-1. **Banqueiro** abre `/banco`, digita o PIN e configura as regras da partida (saldo inicial, salário, leilão, Parada Livre, consultor IA, dados físicos ou virtuais).
-2. **TV (opcional)** abre `/tv` no navegador da Google TV para exibir o tabuleiro em tempo real, o ranking e o QR Code de entrada.
-3. **Jogadores** apontam a câmera do celular para o QR Code (ou digitam o endereço), escolhem nome, cor do peão e tiram uma selfie.
-4. O banqueiro clica em **Iniciar partida**.
-5. Na sua vez, o jogador joga os dados físicos e o **banqueiro informa quantas casas ele anda** (total de 2 a 12 + "foi dupla?") no painel `/banco`. O sistema avança o peão, cobra aluguel/impostos, paga salário ao passar pelo Início e oferece compra com dica do **Consultor IA** no celular do jogador. (Nas regras dá para trocar para "jogador digita os dados" ou "dados no app".)
+1. **Banqueiro** abre `/banco`, digita o PIN e configura as regras: saldo inicial, salário, fiança, leilão, Parada Livre, limite de rodadas, Consultor, modo dos dados…
+2. **TV** (opcional) abre `/tv` e mostra o QR Code de entrada.
+3. **Jogadores** leem o QR Code, escolhem nome e cor do peão e tiram uma selfie ou escolhem um personagem (até 8 jogadores).
+4. O banqueiro toca em **Iniciar partida**.
+5. Na sua vez, o jogador joga os dados e **o banqueiro informa quantas casas ele anda** (2 a 12, e se foi dupla). O sistema move o peão, cobra aluguel e impostos, paga o salário ao passar pelo Início e oferece a compra no celular.
 
-> **Dados virtuais:** no meio da partida, o banqueiro pode tocar em **🎲 Ligar dados virtuais** (aba Controle). Cada jogador passa a rolar no celular e a TV mostra os dados rolando. Dá para voltar ao "banqueiro informa" ou "físico ou virtual" no mesmo cartão.
+Os dados também podem ser **digitados pelo jogador** ou **rolados no app**, inclusive trocando no meio da partida.
 
-> **Reações na TV:** cada jogador tem o botão **😀** no canto da tela. Ele pode mandar palmas, vaia, raiva, dinheiro voando, risada, susto, festa ou "amei". A TV mostra a animação grande, com o nome de quem mandou, e os outros celulares mostram em tamanho pequeno. Para ter som na TV, aperte uma vez o botão **🔇 Ativar som** (os navegadores só liberam áudio depois de um clique). Cada jogador pode reagir uma vez a cada 1,5 s, e as reações não entram no histórico nem no Desfazer.
+## Recursos em detalhe
 
-> **Extrato (livro-caixa):** na aba **📜 Perfil** do celular, cada jogador vê o próprio extrato: rodada e hora, histórico (aluguel, compra, salário, PIX, Notícias, construção, hipoteca…), de quem veio ou para quem foi, o valor (+ entrada / − saída) e o saldo depois de cada lançamento. No topo aparecem o total de entradas, de saídas e o saldo atual. Guarda os últimos 200 lançamentos por jogador e volta junto com o ↩️ Desfazer do banqueiro.
+<details>
+<summary><b>🎲 Dados virtuais</b></summary>
 
-> **Notícias:** quem cai numa casa de Notícias não escolhe carta: o sistema sorteia do baralho embaralhado (sem repetir até passar por todas as cartas), aplica o efeito na hora e mostra a carta no celular do jogador e na TV. A ordem do baralho fica só no servidor. Se o tabuleiro não tiver cartas cadastradas, volta o modo antigo (tirar a carta física e informar no app).
+No meio da partida, o banqueiro pode tocar em **🎲 Ligar dados virtuais** (aba Controle). Cada jogador passa a rolar no celular e a TV mostra os dados rolando em 3D. Dá para voltar a "banqueiro informa" ou "físico ou virtual" no mesmo cartão.
+</details>
 
-> **Segurança:** depois de 5 PINs errados vindos do mesmo aparelho, o login do banqueiro fica bloqueado por 30 s (o tempo dobra a cada novo erro, até 15 min). A Senha PIX de cada jogador tem o mesmo limite.
+<details>
+<summary><b>📰 Notícias (cartas)</b></summary>
 
-## Vistoria do tabuleiro (foto + correção votada)
+Quem cai numa casa de Notícias não escolhe carta: o sistema sorteia do baralho embaralhado (sem repetir até passar por todas), aplica o efeito na hora e mostra a carta no celular e na TV. A ordem do baralho fica só no servidor. Se o tabuleiro não tiver cartas cadastradas, volta o modo antigo (tirar a carta física e informar no app).
+</details>
+
+<details>
+<summary><b>💸 PIX entre jogadores e extrato</b></summary>
+
+Cada jogador transfere para outro jogador ou para o Banco, confirmando com **Senha PIX** ou **selfie**. A selfie vira comprovante, visível só para quem enviou, quem recebeu e o banqueiro.
+
+Na aba **📜 Perfil**, o extrato mostra rodada e hora, histórico (aluguel, compra, salário, PIX, Notícias, construção, hipoteca…), de quem veio ou para quem foi, o valor e o saldo depois de cada lançamento. Guarda os últimos 200 lançamentos por jogador e volta junto com o ↩️ Desfazer.
+</details>
+
+<details>
+<summary><b>📺 Foto da casa e reações na TV</b></summary>
+
+Quando um jogador para numa casa, a TV mostra a casa em tela cheia: nome, cidade, descrição, preço ou dono. As 22 casas de rua ou lugar têm foto em `public/img/casas/` (licença livre, Wikimedia Commons), com zoom lento e o crédito do autor. Casa sem foto mostra um cartão ilustrado na cor do grupo.
+
+Cada jogador tem o botão **😀** para mandar palmas, vaia, raiva, dinheiro voando, risada, susto, festa ou "amei". A TV mostra a animação grande com o nome de quem mandou. Para ter som, toque uma vez em **🔇 Ativar som** na TV.
+
+O banqueiro pode desligar as fotos e as reações antes ou durante a partida, no cartão **📺 Efeitos na TV**.
+</details>
+
+<details>
+<summary><b>📸 Vistoria do tabuleiro (foto + correção votada)</b></summary>
 
 Quando o tabuleiro do app ficar diferente da mesa:
 
-1. No painel `/banco` (aba Controle), o banqueiro escolhe um jogador e toca em **📸 Pedir foto do tabuleiro**.
-2. O celular desse jogador mostra o pedido, vibra e apita (com a página aberta). Ele aceita e fotografa o tabuleiro de cima.
-3. O servidor corrige sozinho a posição dos peões, em poucos segundos:
-   - lê os nomes das casas com **OCR local (Tesseract)**, girando a foto nas 4 direções (cada lado do tabuleiro tem os nomes virados para um lado);
-   - usa os nomes reconhecidos para localizar cada casa na foto, mesmo com o tabuleiro inclinado, de ponta-cabeça ou fotografado meio de lado;
-   - procura em cada casa a **cor do peão** de cada jogador (a cor escolhida no app precisa ser a do peão de verdade).
-4. Se achou peões em outra casa, a correção vai direto para votação. Se todos estão onde o app diz, a vistoria termina sozinha ("nada a corrigir").
-5. **Todos os jogadores aprovam no próprio celular**, inclusive quem fotografou. Se alguém recusar, quem fotografou ajusta à mão (o que o servidor achou já vem marcado com 🤖) e envia de novo. Com todos de acordo, o tabuleiro é corrigido sem cobrar nada (o banqueiro ainda pode usar ↩️ Desfazer).
+1. O banqueiro escolhe um jogador e toca em **📸 Pedir foto do tabuleiro**.
+2. O celular desse jogador vibra e apita; ele fotografa o tabuleiro de cima.
+3. O servidor, em poucos segundos:
+   - lê os nomes das casas com **OCR local (Tesseract)**, girando a foto nas 4 direções;
+   - usa os nomes reconhecidos como âncoras para calcular a perspectiva da foto (homografia com RANSAC), localizando cada casa mesmo com o tabuleiro inclinado ou de ponta-cabeça;
+   - procura em cada casa a **cor do peão** de cada jogador.
+4. Se achou peões em outra casa, a correção vai para votação. Se está tudo certo, a vistoria termina sozinha.
+5. **Todos aprovam no próprio celular.** Se alguém recusar, quem fotografou ajusta à mão e envia de novo.
 
-Limites: o servidor precisa ler pelo menos 5 nomes de casas para localizar o tabuleiro. Peão branco, preto ou cinza não é achado pela cor. Casinhas e hotéis continuam sendo conferidos à mão por quem fotografou.
+Limites: o servidor precisa ler pelo menos 5 nomes de casas. Peão branco, preto ou cinza não é achado pela cor. Casinhas e hotéis são conferidos à mão.
+</details>
 
-O dicionário de português do OCR fica em `ocr/por.traineddata` (baixado uma vez; depois funciona sem internet). O OCR vem dos pacotes opcionais `tesseract.js` e `jpeg-js` (`npm install`).
+<details>
+<summary><b>🗺️ Tabuleiro novo pela foto</b></summary>
 
-## Tabuleiro novo pela foto
+1. Em **📚 Inventário → Tabuleiros → ➕ Novo tabuleiro pela foto**, o banqueiro pede a foto a um jogador.
+2. O jogador fotografa o tabuleiro **vazio e inteiro** e toca nos 4 cantos, começando pelo canto do Início.
+3. O servidor recorta as 40 casas e lê nome, preço e cor da faixa (uns 20 s):
+   - casas com nome e preço de uma carta já conhecida reaproveitam essa carta;
+   - casas novas ganham aluguéis, hipoteca e construção proporcionais ao preço;
+   - faixas da mesma cor, vizinhas, viram um grupo;
+   - Notícias, Ações, Receita e Restituição são reconhecidas pelo nome.
+4. O banqueiro confere cada casa ao lado do recorte da foto e salva no inventário.
+</details>
 
-Para cadastrar outro tabuleiro (outra edição do jogo):
+<details>
+<summary><b>📚 Tabuleiros incluídos</b></summary>
 
-1. No `/banco`, ainda na sala, abra **📚 Inventário → Tabuleiros**. Em **➕ Novo tabuleiro pela foto**, escolha um jogador e toque em **Pedir foto**.
-2. O celular do jogador mostra o pedido. Ele fotografa o tabuleiro **vazio e inteiro**, de cima.
-3. Na própria foto, ele toca nos **4 cantos do tabuleiro, começando pelo canto do Início**. Os outros 3 podem ser em qualquer ordem.
-4. O servidor recorta cada uma das 40 casas e lê com o OCR o nome, o preço e a cor da faixa (leva uns 20 s):
-   - **Cartas do inventário:** se a casa tem o nome de uma carta que já existe em outro tabuleiro (com o mesmo preço), usa essa carta.
-   - **Cartas novas:** se não existe, cria a carta no padrão do tabuleiro em uso. Aluguéis, hipoteca e construção ficam proporcionais ao preço lido na foto.
-   - **Grupos:** faixas da mesma cor, perto umas das outras, viram um grupo.
-   - **Casas especiais:** Notícias, Ações (empresas), Receita Federal e Restituição são reconhecidas pelo nome.
-5. O banqueiro confere cada casa ao lado do recorte da foto, corrige nome/preço se precisar e toca em **💾 Salvar no inventário**. Casas que o OCR não leu bem aparecem com ⚠️.
+| Arquivo | Tabuleiro |
+| --- | --- |
+| `edicoes/banco-tche.json` | **Banco Tchê** (padrão): 40 casas, 8 grupos, 6 empresas gaúchas, 30 cartas de Notícias. |
+| `edicoes/super-120160.json` | Super Banco Imobiliário (22 imóveis, 6 empresas). A lista `aConferir` marca os valores duvidosos. |
+| `edicoes/classico-provisorio.json` | Tabuleiro clássico antigo, usado pelos testes. |
 
-O tabuleiro salvo fica em `dados/edicoes-novas/` e aparece na lista para **Usar este tabuleiro**. O baralho de Notícias e as regras (saldo, salário etc.) vêm do tabuleiro em uso.
+O banqueiro troca de tabuleiro em **📚 Inventário** e pode editar preços e casas em **✏️ Editar tabuleiro**. As edições ficam salvas em `dados/`.
+</details>
 
-## Ajustando os valores exatos da edição 1201602800034
+<details>
+<summary><b>🏆 Fim de jogo</b></summary>
 
-O tabuleiro em `edicoes/super-120160.json` é o do Super Banco Imobiliário (22 imóveis + 6 empresas de Ações, casas de Notícias), montado com dados da internet: nomes confirmados na Wikipédia; ordem e valores do projeto GameBank. A lista `aConferir` no arquivo mostra os pontos duvidosos, e as cartas de Notícias ainda são genéricas. (O tabuleiro clássico antigo ficou em `edicoes/classico-provisorio.json`, usado pelos testes.) Antes de iniciar a partida, o banqueiro pode clicar em **✏️ Editar preços/casas do tabuleiro** em `/banco` para ajustar conforme os títulos de posse da sua caixa — as alterações ficam salvas automaticamente em `dados/edicao-editada.json`.
+Quando a partida termina (banqueiro encerra, sobra um só jogador ou acaba o limite de rodadas), a TV mostra o **pódio** em tela cheia: 3º, 2º e 1º sobem, coroa no vencedor, fogos e confete. O servidor então **apaga tudo** da partida (jogadores, jogadas, fotos, extratos, comprovantes e Desfazer) e as telas recarregam do zero. Ficam só as regras e o tabuleiro escolhidos.
+</details>
 
-## Organização do código
+## Arquitetura
+
+```mermaid
+flowchart LR
+  subgraph Wi-Fi da casa
+    direction LR
+    CEL["📱 Celulares<br/>/jogador"]
+    BAN["🏦 Banqueiro<br/>/banco + PIN"]
+    TV["📺 TV<br/>/tv"]
+    SRV["🖥️ server.js<br/>Node.js puro"]
+  end
+  CEL -- "POST /api/acao" --> SRV
+  BAN -- "POST /api/acao" --> SRV
+  SRV -- "SSE /api/eventos<br/>(estado público)" --> CEL
+  SRV -- "SSE" --> BAN
+  SRV -- "SSE" --> TV
+  SRV <--> DISK[("💾 dados/<br/>partida.json<br/>fotos.json")]
+  SRV -. "mDNS<br/>bancotche.local" .- CEL
+```
+
+**Um estado, muitas telas.** Toda a partida é um único objeto JSON no servidor. As telas nunca mudam o estado direto: enviam uma *ação* (`{ tipo: 'comprar', token }`) e recebem de volta, em tempo real, a visão pública do estado.
+
+```mermaid
+sequenceDiagram
+  participant C as 📱 Celular
+  participant S as server.js
+  participant M as Motor (src/engine.js)
+  participant T as 📺 TV e demais telas
+  C->>S: POST /api/acao { tipo: "comprar", token }
+  S->>S: identifica jogador (token) ou banqueiro (PIN)
+  S->>M: aplicar(cópia do estado, ação, contexto)
+  alt ação inválida
+    M-->>S: erro público ("Saldo insuficiente…")
+    S-->>C: 400 + mensagem
+  else ação válida
+    M-->>S: estado novo + lançamentos no extrato
+    S->>S: guarda o anterior na pilha do Desfazer e salva em disco
+    S-->>C: 200
+    S-->>T: SSE: visão pública (sem tokens nem ordem do baralho)
+  end
+```
+
+Decisões de projeto:
+
+- **Motor puro.** `aplicar(estado, ação, contexto)` só mexe no objeto que recebe, sem rede nem disco. O servidor passa uma cópia (`structuredClone`) e só troca o estado se a ação der certo, o que torna cada ação atômica e o **Desfazer** trivial (pilha das últimas 60 versões).
+- **Visão pública.** `visaoPublica()` remove tokens, hash da Senha PIX e a ordem do baralho antes de transmitir, e acrescenta dados calculados (patrimônio, aluguel atual, recomendação do Consultor).
+- **Gravação segura.** Escrita atômica (arquivo temporário + `rename`), backup `partida.bak.json` e cópia de arquivo corrompido antes de recomeçar. Fotos só são regravadas quando mudam.
+- **Telas sem framework.** HTML + JavaScript puro, com uma biblioteca comum (`public/common.js`) para conexão, cartas, animações e escape de texto.
+
+### Organização do código
 
 ```text
 server.js              servidor HTTP, tempo real (SSE), fotos e gravação em dados/
-src/engine.js          porta de entrada do motor de regras: aplicar() e visaoPublica()
+src/engine.js          porta de entrada do motor: aplicar() e visaoPublica()
 src/motor/
   constantes.js        regras padrão, cores, avatares
   nucleo.js            criação da partida, consultas e dinheiro (extrato)
   permissoes.js        quem pode fazer cada ação
   movimento.js         andar, prisão, casa onde parou, vez, fim de jogo, cartas
-  acoes/               uma função por ação: jogadores, partida, propriedades, negocios, vistoria
-src/consultor.js       Consultor IA (recomendação de compra)
-src/ocr.js, visao.js, leitorTabuleiro.js   leitura da foto do tabuleiro
-public/*.html          telas (só o HTML)
+  acoes/               mais de 50 ações: jogadores, partida, propriedades, negocios, vistoria
+src/consultor.js       Consultor (perfil do jogador e recomendação de compra)
+src/ocr.js             OCR local (Tesseract) da foto do tabuleiro
+src/visao.js           visão computacional: homografia com RANSAC, cores (HSV), peões
+src/leitorTabuleiro.js monta um tabuleiro novo a partir das leituras
+src/mdns.js            anúncio do nome .local na rede (UDP multicast)
+public/*.html          telas (só a marcação)
 public/js/             código de cada tela: jogador.js, banco.js, tv.js, inicio.js
 public/common.js       funções compartilhadas pelas telas
+edicoes/*.json         tabuleiros (casas, grupos, cartas, regras padrão)
+tests/                 testes do motor e do servidor (node:test)
 ```
 
-Para criar uma ação nova: escreva a função no arquivo certo de `src/motor/acoes/` (ela recebe `(s, a, ctx)`) e chame do celular/painel com `BI.acao({ tipo: 'nomeDaAcao', ... })`.
+**Para criar uma ação nova**, escreva a função no arquivo certo de `src/motor/acoes/` (ela recebe `(s, a, ctx)`: estado, ação e contexto `{ isBanco, jogadorId }`) e chame da tela com `BI.acao({ tipo: 'nomeDaAcao', ... })`.
 
-## Testes automatizados
+### Dependências
+
+O servidor e o motor usam **só módulos nativos do Node** (`http`, `fs`, `crypto`, `dgram`). Os pacotes do `package.json` são **opcionais**: sem eles o jogo funciona, só sem os recursos abaixo.
+
+| Pacote | Usado para |
+| --- | --- |
+| `qrcode` | QR Code de entrada na TV e na tela inicial. |
+| `tesseract.js` + `jpeg-js` | Leitura da foto do tabuleiro (vistoria e tabuleiro novo). O dicionário de português fica em `ocr/por.traineddata`, então funciona sem internet. |
+
+## API HTTP
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/eventos` | Server-Sent Events: estado público a cada mudança (ping a cada 20 s). |
+| `GET` | `/api/estado` | Estado público atual (reserva para TVs que derrubam o SSE). |
+| `POST` | `/api/acao` | Executa uma ação: `{ tipo, token?, pin?, ...parâmetros }`. |
+| `GET` | `/api/edicoes` · `/api/edicoes/:id` | Lista e detalhe dos tabuleiros disponíveis. |
+| `GET` | `/api/foto/:jogadorId` | Foto de perfil do jogador. |
+| `GET` | `/api/comprovante/:pixId` | Selfie de um PIX. Exige `X-Pin` (banqueiro) ou `X-Token` de quem participou. |
+| `GET` | `/api/vistoria/foto` · `/api/tabnovo/foto` · `/api/tabnovo/casa/:i` | Fotos e recortes da vistoria e do tabuleiro novo. |
+| `GET` | `/api/qr.svg` | QR Code com o endereço do servidor. |
+
+## Segurança e privacidade
+
+O jogo foi feito para a rede de casa, mas não confia em quem está nela:
+
+- **Banqueiro por PIN** de 4 dígitos, comparado em tempo constante. Depois de 5 erros vindos do mesmo aparelho, o login fica bloqueado por 30 s, tempo que dobra a cada novo erro até 15 min. A Senha PIX de cada jogador tem o mesmo limite.
+- **Jogador por token** aleatório guardado no celular. Tokens e o hash da Senha PIX nunca saem do servidor.
+- **Selfies de PIX** só para o banqueiro, quem enviou e quem recebeu, sem cache no navegador.
+- **Textos escapados** em todas as telas: nomes, motivos de PIX e cartas aparecem como texto, nunca como HTML. Cabeçalhos `nosniff` e CSP (`object-src 'none'`).
+- **Fotos validadas** (JPEG, PNG ou WebP em base64, até 2 MB; 4 MB para o tabuleiro).
+- **Nada sai da rede local** e tudo da partida é apagado quando ela termina.
+
+## Testes
 
 ```powershell
-node --test tests/
+npm test
 ```
+
+São **49 testes** com o executor nativo do Node (`node:test`), sem dependências:
+
+- **`tests/engine.test.js`**: regras do jogo (aluguel, grupos, construção uniforme, hipoteca, prisão, duplas, falência, leilão, cartas, PIX, negociação, vistoria, extrato, tabuleiro novo pela foto…).
+- **`tests/server.test.js`**: sobe o servidor de verdade numa pasta temporária e joga uma partida completa por HTTP, incluindo tempo real, fotos, permissões dos comprovantes e limpeza no fim do jogo.
+
+## Créditos
+
+- Fotos das casas: Wikimedia Commons, com licenças livres. Autor e licença de cada foto em [`public/img/casas/CREDITOS.md`](public/img/casas/CREDITOS.md).
+- Regras de referência: [`docs/regras_banco_imobiliario.md`](docs/regras_banco_imobiliario.md).
+- *Banco Imobiliário* e *Super Banco Imobiliário* são marcas da Estrela. Este projeto não tem ligação com a fabricante.
