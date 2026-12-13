@@ -194,6 +194,13 @@ test('pódio some ao iniciar a próxima partida e o banqueiro pode fechá-lo', (
   assert.strictEqual(s.podio, null);
 });
 
+test('pódio some de todas as telas quando alguém entra na próxima partida', () => {
+  const s = engine.criarPartida(edicao, {});
+  s.podio = { em: Date.now(), lista: [{ lugar: 1, id: 'x', nome: 'Antigo' }] }; // como o servidor deixa depois do fim
+  engine.aplicar(s, { tipo: 'entrar', nome: 'Novo' }, {});
+  assert.strictEqual(s.podio, null);
+});
+
 test('carta de sorte: receber de todos e voltar casas', () => {
   const { s, ctx, p } = novaPartida({}, 3);
   engine.aplicar(s, { tipo: 'dados', d1: 3, d2: 4 }, ctx(0)); // casa 7 sorte

@@ -532,8 +532,8 @@
         ${estado.podio ? `
         <div class="card destaque">
           ${BI.podioHTML(estado.podio)}
-          <p class="mut" style="margin:8px 0">A partida foi apagada do servidor. A TV mostra o pódio até alguém entrar na próxima partida.</p>
-          <button id="btnFecharPodio" class="sec peq">✖️ Tirar o pódio da TV</button>
+          <p class="mut" style="margin:8px 0">A partida foi apagada do servidor. O pódio some de todas as telas quando o primeiro jogador entrar na próxima partida.</p>
+          <button id="btnFecharPodio" class="sec peq">✖️ Fechar o pódio agora</button>
         </div>` : ''}
         <div class="card">
           <div class="row" style="justify-content:space-between">

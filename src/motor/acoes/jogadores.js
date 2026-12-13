@@ -43,6 +43,8 @@ const acoes = {
       senhaPixHash: senhaLimpa ? hashSenhaPix(id, senhaLimpa) : null,
     };
     s.jogadores.push(p);
+    // Próxima partida sendo montada: o pódio da anterior sai de todas as telas (TV, banqueiro, celulares)
+    if (s.fase === 'lobby') s.podio = null;
     log(s, `${nome} entrou na partida.`, 'info', [p.id]);
     return { id: p.id, token: p.token };
   },
