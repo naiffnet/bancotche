@@ -1787,5 +1787,5 @@
       } else {
         render();
       }
-    });
+    }, { segurar: 'cel', aviso: true }); // a TV mostra a jogada primeiro; o celular atualiza depois
   })();

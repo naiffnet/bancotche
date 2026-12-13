@@ -871,3 +871,69 @@ test('livro-caixa: partida que já estava em andamento abre o extrato com o sald
   assert.strictEqual(ext[ext.length - 1].saldo, p(0).saldo);
   assert.strictEqual(p(1).extrato, undefined); // quem não movimentou ainda não tem extrato
 });
+/* ------------------------------------------------------------------ */
+/* Linha do tempo da jogada (TV encena em ordem; telas revelam depois) */
+/* ------------------------------------------------------------------ */
+
+const etapasDe = (s) => s.jogadas[s.jogadas.length - 1].etapas.map((e) => e.tipo);
+
+test('jogada: dados → caminhada → casa, em ordem, e as telas só revelam no fim', () => {
+  const { s, ctx } = novaPartida();
+  const antes = Date.now();
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 2 }, ctx(0)); // para na Av. Presidente Vargas (à venda)
+  const j = s.jogadas[s.jogadas.length - 1];
+  assert.deepStrictEqual(etapasDe(s), ['dados', 'mover', 'parada']);
+  assert.ok(j.segurar, 'dados seguram os celulares também');
+  for (let k = 1; k < j.etapas.length; k++) {
+    const ant = j.etapas[k - 1];
+    assert.ok(j.etapas[k].ini >= ant.ini + ant.dur, 'cada passo começa depois que o anterior termina');
+  }
+  const mover = j.etapas[1];
+  assert.deepStrictEqual([mover.de, mover.passos], [0, 3]);
+  assert.ok(j.inicio >= antes);
+  assert.strictEqual(s.revelar.tv, j.fim);
+  assert.strictEqual(s.revelar.cel, j.fim);
+  assert.ok(j.fim - j.inicio >= engine.TEMPOS.dados + engine.TEMPOS.parada);
+});
+
+test('jogada: aluguel vira dinheiro voando de quem paga para o dono, depois da casa', () => {
+  const { s, ids, ctx } = novaPartida();
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 2 }, ctx(0));
+  engine.aplicar(s, { tipo: 'comprar' }, ctx(0));
+  assert.deepStrictEqual(etapasDe(s), ['compra', 'dinheiro']);
+  const compra = s.jogadas[s.jogadas.length - 1];
+  assert.strictEqual(compra.segurar, false, 'compra não segura os celulares');
+  engine.aplicar(s, { tipo: 'encerrarVez' }, ctx(0));
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 2 }, ctx(1));
+  assert.deepStrictEqual(etapasDe(s), ['dados', 'mover', 'parada', 'dinheiro']);
+  const din = s.jogadas[s.jogadas.length - 1].etapas[3].lista[0];
+  assert.deepStrictEqual([din.de, din.para], [ids[1], ids[0]]);
+  assert.ok(din.valor > 0);
+});
+
+test('jogada: ação feita durante a animação começa depois da anterior (nada fora de ordem)', () => {
+  const { s, ctx } = novaPartida();
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 2 }, ctx(0));
+  const primeira = s.jogadas[s.jogadas.length - 1];
+  engine.aplicar(s, { tipo: 'comprar' }, ctx(0));
+  const segunda = s.jogadas[s.jogadas.length - 1];
+  assert.ok(segunda.inicio >= primeira.fim);
+  assert.strictEqual(s.revelar.tv, segunda.fim);
+  assert.strictEqual(s.revelar.cel, primeira.fim, 'celulares esperam só os dados e a caminhada');
+});
+
+test('jogada: carta de Notícias aparece antes do efeito dela', () => {
+  const { s, ctx } = novaPartida({}, 2, { baralho: true });
+  s.edicao.cartasSorte = [{ titulo: 'Prêmio', texto: 'Receba 100', efeito: 'receber', valor: 100 }];
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 1 }, ctx(0)); // casa 2 = Notícias (dupla)
+  assert.deepStrictEqual(etapasDe(s), ['dados', 'mover', 'noticia', 'dinheiro', 'dupla']);
+});
+
+test('jogada: com animações desligadas a TV mostra só dados, caminhada e casa', () => {
+  const { s, ctx } = novaPartida({ animacoes: false });
+  engine.aplicar(s, { tipo: 'dados', d1: 1, d2: 2 }, ctx(0));
+  const n = s.jogadas.length;
+  assert.deepStrictEqual(etapasDe(s), ['dados', 'mover', 'parada']);
+  engine.aplicar(s, { tipo: 'comprar' }, ctx(0));
+  assert.strictEqual(s.jogadas.length, n, 'compra sem animação não cria jogada');
+});

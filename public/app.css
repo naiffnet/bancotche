@@ -270,7 +270,15 @@ body.tv { padding: 0; overflow: hidden; height: 100vh; }
 .sq .dono { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
 .sq .predios { padding: 0 3px; font-size: 1.05em; }
 .sq .hip { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, #0000 0 6px, #0003 6px 12px); }
-.sq .pecas { position: absolute; left: 2px; bottom: 2px; display: flex; flex-wrap: wrap; gap: 1px; max-width: 80%; }
+.sq .pecas { position: absolute; left: 2px; right: 16px; bottom: 2px; display: flex; flex-wrap: wrap-reverse; gap: 1px; align-items: flex-end; }
+/* Peões encolhem quando dividem a casa (todos cabem) e voltam ao normal quando ficam sozinhos */
+.sq { container-type: inline-size; }
+.sq .pecas .avatar.p { transition: width .4s, height .4s; }
+.sq .pecas.q1 .avatar.p { width: 26px; height: 26px; width: min(26px, 34cqw); height: min(26px, 34cqw); }
+.sq .pecas.q2 .avatar.p { width: 22px; height: 22px; width: min(24px, 30cqw); height: min(24px, 30cqw); font-size: .6rem; }
+.sq .pecas.q4 .avatar.p { width: 17px; height: 17px; width: min(20px, 24cqw); height: min(20px, 24cqw); font-size: .5rem; border-width: 1px; }
+.sq .pecas.q6 .avatar.p { width: 14px; height: 14px; width: min(17px, 20cqw); height: min(17px, 20cqw); font-size: .4rem; border-width: 1px; }
+.sq .pecas.q8 .avatar.p { width: 12px; height: 12px; width: min(15px, 17cqw); height: min(15px, 17cqw); font-size: 0; border-width: 1px; }
 .sq.canto { background: #cfe3c6; justify-content: center; text-align: center; }
 .sq.esp { background: #f5f0d8; }
 .centro { grid-column: 2 / 11; grid-row: 2 / 11; background: radial-gradient(circle, #14532d, #052e16); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2%; color: #fff; }
@@ -524,6 +532,94 @@ body.jogada .centro .dadosTv, body.jogada .centro .evento, body.jogada .tv-notic
 .fx-conta.ultima { background: #fbbf24; color: #0f172a; text-shadow: none; box-shadow: 0 0 24px rgba(251,191,36,.9); }
 .fx-conta.saindo { opacity: 0; }
 @keyframes fxConta { from { transform: translate(-50%, -50%) scale(0); } to { transform: translate(-50%, -50%) scale(1); } }
+/* ---------- Animações das ações (TV) ---------- */
+.fx-aviso { position: absolute; left: 50%; top: 3vh; transform: translateX(-50%); max-width: 92vw; text-align: center; background: rgba(15,23,42,.94); color: #fff;
+  border: 3px solid var(--cor, #fbbf24); border-radius: 22px; padding: 12px 30px; font: 800 clamp(1.1rem, 2.2vw, 2.1rem) system-ui, sans-serif;
+  box-shadow: 0 14px 40px rgba(0,0,0,.55), 0 0 30px color-mix(in srgb, var(--cor, #fbbf24) 45%, transparent); animation: fxAvisoEntra .45s cubic-bezier(.2,.9,.3,1.3) both; transition: opacity .4s, transform .4s; z-index: 3; }
+.fx-aviso.saindo { opacity: 0; transform: translate(-50%, -20px); }
+.fx-aviso-valor { color: #fbbf24; }
+.fx-aviso-sub { font-size: .6em; font-weight: 600; color: #cbd5e1; margin-top: 2px; }
+@keyframes fxAvisoEntra { from { opacity: 0; transform: translate(-50%, -40px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+.fx-nota { position: absolute; left: 0; top: 0; font-size: clamp(1.6rem, 2.6vw, 2.8rem); filter: drop-shadow(0 4px 4px rgba(0,0,0,.5)); z-index: 4; }
+.fx-delta { position: absolute; transform: translate(-50%, -100%); font: 900 clamp(1.1rem, 1.8vw, 1.8rem) system-ui, sans-serif; text-shadow: 0 2px 0 rgba(0,0,0,.6); animation: fxDelta 1.7s ease-out forwards; z-index: 5; }
+.fx-delta.mais { color: #4ade80; }
+.fx-delta.menos { color: #f87171; }
+@keyframes fxDelta { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); } 20% { opacity: 1; transform: translate(-50%, -110%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
+.jog-tv .saldo { display: inline-block; border-radius: 6px; padding: 0 4px; }
+.jog-tv .saldo.pisca-mais { animation: fxPiscaMais 1.1s ease-out; }
+.jog-tv .saldo.pisca-menos { animation: fxPiscaMenos 1.1s ease-out; }
+@keyframes fxPiscaMais { 0%, 60% { background: rgba(74,222,128,.45); transform: scale(1.15); } 100% { background: transparent; transform: scale(1); } }
+@keyframes fxPiscaMenos { 0%, 60% { background: rgba(248,113,113,.45); transform: scale(1.15); } 100% { background: transparent; transform: scale(1); } }
+
+/* Em cima de uma casa do tabuleiro */
+.sq.fx-destaque { box-shadow: 0 0 0 3px #fbbf24, 0 0 22px rgba(251,191,36,.9); z-index: 1; }
+.fx-na-casa { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 3; transition: opacity .4s; display: flex; align-items: center; justify-content: center; }
+.fx-na-casa.saindo { opacity: 0; }
+.fx-carimbo span { display: inline-block; font: 900 calc(var(--lado) * .26) system-ui, sans-serif; color: #dc2626; border: calc(var(--lado) * .05) solid #dc2626; border-radius: 8px; padding: 2px 8px;
+  background: rgba(255,255,255,.88); letter-spacing: .04em; transform: rotate(-14deg); animation: fxCarimbo .5s cubic-bezier(.3,1.6,.5,1) both; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
+@keyframes fxCarimbo { 0% { transform: rotate(-14deg) scale(4); opacity: 0; } 60% { transform: rotate(-14deg) scale(.9); opacity: 1; } 100% { transform: rotate(-14deg) scale(1); } }
+.fx-cai-casa { font-size: calc(var(--lado) * .8); animation: fxCaiCasa .8s cubic-bezier(.5,0,.6,1.4) both; filter: drop-shadow(0 8px 6px rgba(0,0,0,.5)); }
+@keyframes fxCaiCasa { 0% { transform: translate(-50%, -400%) scale(1.6); opacity: 0; } 30% { opacity: 1; } 75% { transform: translate(-50%, -40%) scale(1, .85); } 100% { transform: translate(-50%, -50%) scale(1); } }
+.fx-demole { font-size: calc(var(--lado) * .8); animation: fxDemole 1.2s ease-in both; }
+@keyframes fxDemole { 0% { transform: translate(-50%, -50%) rotate(0); } 20% { transform: translate(-46%, -50%) rotate(8deg); } 40% { transform: translate(-54%, -50%) rotate(-8deg); } 100% { transform: translate(-50%, 60%) rotate(25deg); opacity: 0; } }
+.fx-cadeado { font-size: calc(var(--lado) * .75); animation: fxCadeado .6s cubic-bezier(.3,1.6,.5,1) both; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+@keyframes fxCadeado { from { transform: translate(-50%, -50%) scale(0) rotate(-30deg); } to { transform: translate(-50%, -50%) scale(1) rotate(0); } }
+
+/* Cartão grande no meio da TV: leilão, prisão, falência */
+.fx-cartao { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); min-width: min(560px, 80vw); text-align: center; padding: 26px 40px; border-radius: 28px; color: #fff;
+  background: rgba(15,23,42,.95); border: 4px solid #fbbf24; box-shadow: 0 30px 80px rgba(0,0,0,.7); font-family: system-ui, sans-serif; animation: fxPop2 .4s cubic-bezier(.2,.9,.3,1.3) both; transition: opacity .5s, transform .5s; }
+.fx-cartao.saindo { opacity: 0; transform: translate(-50%, -50%) scale(.9); }
+.fx-cartao-titulo { font-size: clamp(2.4rem, 5vw, 4.6rem); font-weight: 900; color: #fbbf24; text-shadow: 0 4px 0 rgba(0,0,0,.5); margin-top: 8px; }
+.fx-cartao-sub { font-size: clamp(1.1rem, 2vw, 1.8rem); margin-top: 4px; color: #e2e8f0; }
+.fx-cartao-valor { font-size: clamp(1.6rem, 3vw, 2.8rem); font-weight: 900; color: #4ade80; margin-top: 8px; }
+.fx-martelo { font-size: clamp(4rem, 9vw, 8rem); display: inline-block; transform-origin: 80% 80%; animation: fxMartelo .38s ease-in 3 alternate; }
+@keyframes fxMartelo { from { transform: rotate(-35deg); } to { transform: rotate(15deg); } }
+.fx-preso { border-color: #f87171; }
+.fx-preso .fx-cartao-titulo { color: #f87171; }
+.fx-solto { border-color: #4ade80; }
+.fx-solto .fx-cartao-titulo { color: #4ade80; }
+.fx-cela { position: relative; display: inline-block; padding: 10px; }
+.fx-cela .avatar.g { width: clamp(90px, 12vw, 160px); height: clamp(90px, 12vw, 160px); font-size: 3rem; }
+.fx-grades { position: absolute; inset: -6px -16px; border-radius: 12px; background: repeating-linear-gradient(90deg, transparent 0 16px, #475569 16px 26px, #94a3b8 26px 28px, transparent 28px 40px);
+  border-top: 10px solid #64748b; border-bottom: 10px solid #64748b; }
+.fx-preso .fx-grades { animation: fxGradesDesce .7s .3s cubic-bezier(.5,0,.6,1.3) both; }
+.fx-solto .fx-grades { animation: fxGradesSobe .9s .4s ease-in both; }
+@keyframes fxGradesDesce { from { transform: translateY(-140%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fxGradesSobe { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-160%); opacity: 0; } }
+.fx-falencia { border-color: #94a3b8; }
+.fx-falencia .fx-cartao-titulo { color: #f87171; }
+.fx-cai-peao { display: inline-block; filter: grayscale(1); animation: fxCaiPeao 1.6s .5s cubic-bezier(.5,0,.8,.4) both; }
+.fx-cai-peao .avatar.g { width: clamp(90px, 12vw, 160px); height: clamp(90px, 12vw, 160px); font-size: 3rem; }
+@keyframes fxCaiPeao { 0% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-20px) rotate(-12deg); } 100% { transform: translateY(40vh) rotate(160deg); opacity: 0; } }
+
+/* Carta de Notícias virando */
+.fx-noticia { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(2,6,23,.55); transition: opacity .5s; animation: fxSomeEntra .4s both; }
+.fx-noticia.saindo { opacity: 0; }
+@keyframes fxSomeEntra { from { opacity: 0; } to { opacity: 1; } }
+.fx-noticia-quem { color: #fde68a; font: 800 clamp(1.3rem, 2.6vw, 2.4rem) system-ui, sans-serif; margin-bottom: 2vh; text-shadow: 0 3px 8px rgba(0,0,0,.7); }
+.fx-noticia-carta { width: 330px; zoom: 1.7; perspective: 1400px; animation: fxNoticiaChega .6s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes fxNoticiaChega { from { transform: translateY(60vh) rotate(-20deg); } to { transform: translateY(0) rotate(0); } }
+.fx-noticia-giro { position: relative; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.4,.1,.3,1.2); }
+.fx-noticia.virou .fx-noticia-giro { transform: rotateY(180deg); }
+.fx-noticia-verso, .fx-noticia-frente { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fx-noticia-verso { position: absolute; inset: 0; border-radius: 18px; background: repeating-linear-gradient(45deg, #1e3a8a 0 14px, #1e40af 14px 28px); border: 6px solid #fbbf24;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fbbf24; font: 900 1.6rem system-ui, sans-serif; box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+.fx-noticia-verso span { font-size: 6rem; }
+.fx-noticia-frente { transform: rotateY(180deg); box-shadow: 0 30px 80px rgba(0,0,0,.7); border-radius: 14px; }
+.fx-noticia-frente .bi-carta-sorte { margin: 0; max-width: none; }
+.fx-noticia-verso span { font-size: 4rem; }
+.fx-noticia-verso { font-size: 1.1rem; border-width: 4px; }
+
+/* Celular: aviso enquanto a TV encena a jogada */
+.espera-tv { position: fixed; inset: 0; z-index: 8000; background: rgba(2,6,23,.72); display: flex; align-items: center; justify-content: center; padding: 20px; animation: fxSomeEntra .3s both; }
+.espera-tv-caixa { background: var(--card, #1e293b); border: 2px solid #fbbf24; border-radius: 18px; padding: 20px 26px; text-align: center; max-width: 320px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+.espera-tv-icone { font-size: 3rem; animation: fxPulsaTv 1.2s ease-in-out infinite; }
+@keyframes fxPulsaTv { 50% { transform: scale(1.15); } }
+.espera-tv-titulo { font-weight: 900; font-size: 1.25rem; margin-top: 6px; }
+.espera-tv-sub { color: #cbd5e1; margin: 6px 0 14px; }
+.espera-tv-seg { color: #fbbf24; font-weight: 800; }
+
 /* Parada numa casa (TV): foto da rua em tela cheia */
 .fx-parada { position: absolute; inset: 4vh 4vw; border-radius: 28px; overflow: hidden; border: 6px solid var(--cor, #fbbf24); box-shadow: 0 30px 90px rgba(0,0,0,.75); animation: fxParadaEntra .6s cubic-bezier(.2,.9,.3,1.2); transition: opacity .6s, transform .6s; background: #0f172a; }
 .fx-parada.saindo { opacity: 0; transform: scale(.92); }

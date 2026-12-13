@@ -15,6 +15,7 @@
 const consultor = require('./consultor');
 const { AVATARES, CORES, REGRAS_PADRAO, TIPOS, erro } = require('./motor/constantes');
 const { N, calcularAluguel, casa, criarPartida, empresasDe, fecharLancamentos, indicesDoGrupo, jogador, patrimonio, temGrupo } = require('./motor/nucleo');
+const { TEMPOS, montarJogada } = require('./motor/jogada');
 
 /** Todas as ações, por tipo (ex.: { tipo: 'comprar' } -> ACOES.comprar). */
 const ACOES = {
@@ -31,13 +32,16 @@ function aplicar(s, acao, ctx) {
   const antes = new Map(s.jogadores.map((p) => [p.id, p.saldo]));
   const seqAntes = s.seq;
   s._lanc = [];
+  s._efeitos = [];
   try {
     const r = fn(s, acao, ctx || {}) || {};
     fecharLancamentos(s, antes, seqAntes, acao.tipo);
+    if (s.fase === 'jogando') montarJogada(s, s._efeitos);
     return r;
   } finally {
     delete s._lanc;
     delete s._extratoNovo;
+    delete s._efeitos;
   }
 }
 
@@ -85,6 +89,7 @@ function visaoPublica(s) {
 
 module.exports = {
   REGRAS_PADRAO,
+  TEMPOS,
   CORES,
   AVATARES,
   TIPOS,

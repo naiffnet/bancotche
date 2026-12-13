@@ -65,6 +65,14 @@ function log(s, msg, tipo = 'info', ids = [], extra = null) {
   if (s.log.length > MAX_LOG) s.log.splice(0, s.log.length - MAX_LOG);
 }
 
+/**
+ * Registra um acontecimento visual da ação (dados, caminhada, aluguel, compra...).
+ * No fim da ação, src/motor/jogada.js transforma a lista na linha do tempo que a TV encena.
+ */
+function efeito(s, tipo, dados = {}) {
+  if (Array.isArray(s._efeitos)) s._efeitos.push({ tipo, ...dados });
+}
+
 function hashSenhaPix(jogadorId, senha) {
   return crypto.createHash('sha256').update(`${jogadorId}:${String(senha)}`).digest('hex');
 }
@@ -200,6 +208,7 @@ function pagar(s, de, paraId, valor, motivo) {
   if (valor <= 0) return;
   const disponivel = Math.max(0, Math.min(de.saldo, valor));
   de.saldo -= disponivel;
+  if (disponivel > 0) efeito(s, 'dinheiro', { de: de.id, para: paraId, valor: disponivel, motivo });
   lancar(s, de, -disponivel, motivo, nomeDe(s, paraId));
   receber(s, paraId, disponivel, motivo, de.id);
   const falta = valor - disponivel;
@@ -212,9 +221,10 @@ function pagar(s, de, paraId, valor, motivo) {
   log(s, `${de.nome} pagou ${fmt(disponivel)} a ${nomeDe(s, paraId)} — ${motivo}.`, 'pagamento', [de.id, paraId]);
 }
 
-function creditar(s, p, valor, motivo) {
+function creditar(s, p, valor, motivo, origem = 'banco') {
   if (valor <= 0) return;
   p.saldo += valor;
+  efeito(s, 'dinheiro', { de: origem, para: p.id, valor, motivo });
   lancar(s, p, valor, motivo, 'Banco');
   log(s, `${p.nome} recebeu ${fmt(valor)} — ${motivo}.`, 'recebimento', [p.id]);
   quitarDividas(s, p);
@@ -226,6 +236,7 @@ function quitarDividas(s, p) {
     const v = Math.min(p.saldo, d.valor);
     p.saldo -= v;
     d.valor -= v;
+    efeito(s, 'dinheiro', { de: p.id, para: d.para, valor: v, motivo: 'quitação de dívida' });
     lancar(s, p, -v, `quitação de dívida (${d.motivo || 'dívida'})`, nomeDe(s, d.para));
     receber(s, d.para, v, `quitação de dívida de ${p.nome}`, p.id);
     log(s, `${p.nome} quitou ${fmt(v)} da dívida com ${nomeDe(s, d.para)}.`, 'pagamento', [p.id, d.para]);
@@ -233,4 +244,4 @@ function quitarDividas(s, p) {
   }
 }
 
-module.exports = { criarPartida, montarProps, novoTurno, N, casa, jogador, atual, vivos, nomeDe, log, hashSenhaPix, validarSenhaPix, inteiro, fmt, indicesDoGrupo, temGrupo, empresasDe, calcularAluguel, patrimonio, destinoBancoOuPote, MAX_EXTRATO, lancar, fecharLancamentos, receber, pagar, creditar, quitarDividas };
+module.exports = { criarPartida, montarProps, novoTurno, N, casa, jogador, atual, vivos, nomeDe, log, efeito,hashSenhaPix, validarSenhaPix, inteiro, fmt, indicesDoGrupo, temGrupo, empresasDe, calcularAluguel, patrimonio, destinoBancoOuPote, MAX_EXTRATO, lancar, fecharLancamentos, receber, pagar, creditar, quitarDividas };

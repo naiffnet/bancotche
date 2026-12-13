@@ -172,7 +172,7 @@ const acoes = {
   /** Banqueiro liga/desliga a qualquer momento as fotos das casas na TV e as reações dos jogadores. */
   efeitosTv(s, a, ctx) {
     exigeBanco(ctx);
-    const nomes = { fotosNaTv: 'fotos das casas na TV', reacoes: 'reações dos jogadores' };
+    const nomes = { fotosNaTv: 'fotos das casas na TV', reacoes: 'reações dos jogadores', animacoes: 'animações das jogadas na TV' };
     for (const k of Object.keys(nomes)) {
       if (!(k in a)) continue;
       const v = Boolean(a[k]);

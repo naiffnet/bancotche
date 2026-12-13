@@ -5,7 +5,7 @@
  */
 const crypto = require('crypto');
 const { erro } = require('../constantes');
-const { N, casa, destinoBancoOuPote, fmt, inteiro, jogador, lancar, log, novoTurno, pagar } = require('../nucleo');
+const { N, casa, destinoBancoOuPote, efeito, fmt, inteiro, jogador, lancar, log, novoTurno, pagar } = require('../nucleo');
 const { dadosDoTotal, exigeBanco, exigeFase, exigeJogador, exigePendente, exigeVez } = require('../permissoes');
 const { andar, aplicarCarta, encerrar, prender, proximaVez, sairDaPrisao, verificarFim } = require('../movimento');
 
@@ -62,6 +62,7 @@ const acoes = {
     s.turno.dados = [d1, d2];
     s.turno.porTotal = porTotal;
     s.turno.jogou = true;
+    efeito(s, 'dados', { jogadorId: p.id, d: [d1, d2], porTotal });
     if (porTotal) {
       log(s, `Banqueiro: ${p.nome} anda ${total} casas${dupla ? ' (dupla!)' : ''}.`, 'dados', [p.id]);
     } else {
@@ -97,7 +98,10 @@ const acoes = {
     }
     andar(s, p, total);
     s.turno.podeJogar = dupla && !p.preso;
-    if (s.turno.podeJogar) log(s, `${p.nome} tirou dupla e joga de novo.`, 'info', [p.id]);
+    if (s.turno.podeJogar) {
+      efeito(s, 'dupla', { jogadorId: p.id });
+      log(s, `${p.nome} tirou dupla e joga de novo.`, 'info', [p.id]);
+    }
     return { dados: [d1, d2] };
   },
 
@@ -108,6 +112,8 @@ const acoes = {
     if (p.saldo < c.preco) throw erro(`Saldo insuficiente (${fmt(p.saldo)}) para comprar ${c.nome} (${fmt(c.preco)}).`);
     p.saldo -= c.preco;
     lancar(s, p, -c.preco, `compra de ${c.nome}`, 'Banco');
+    efeito(s, 'compra', { jogadorId: p.id, casa: pend.casa, valor: c.preco });
+    efeito(s, 'dinheiro', { de: p.id, para: 'banco', valor: c.preco, motivo: `compra de ${c.nome}` });
     s.props[pend.casa].dono = p.id;
     p.stats.ofertas += 1;
     p.stats.compras += 1;
@@ -146,6 +152,8 @@ const acoes = {
     if (v.saldo < valor) throw erro(`${v.nome} não tem saldo para esse lance.`);
     v.saldo -= valor;
     lancar(s, v, -valor, `leilão: arrematou ${c.nome}`, 'Banco');
+    efeito(s, 'leilao', { jogadorId: v.id, casa: pend.casa, valor });
+    efeito(s, 'dinheiro', { de: v.id, para: 'banco', valor, motivo: `leilão de ${c.nome}` });
     s.props[pend.casa].dono = v.id;
     s.pendente = null;
     log(s, `${v.nome} arrematou ${c.nome} no leilão por ${fmt(valor)}.`, 'compra', [v.id]);
@@ -199,6 +207,8 @@ const acoes = {
       }
       void i;
     }
+    efeito(s, 'falencia', { jogadorId: p.id, credor });
+    if (p.saldo > 0) efeito(s, 'dinheiro', { de: p.id, para: credorJ ? credorJ.id : 'banco', valor: p.saldo, motivo: 'falência' });
     if (credorJ && p.saldo > 0) {
       credorJ.saldo += p.saldo;
       lancar(s, credorJ, p.saldo, `saldo da falência de ${p.nome}`, p.nome);

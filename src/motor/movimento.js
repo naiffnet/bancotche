@@ -5,7 +5,7 @@
  */
 const crypto = require('crypto');
 const { erro } = require('./constantes');
-const { N, calcularAluguel, casa, creditar, destinoBancoOuPote, fmt, inteiro, jogador, log, novoTurno, pagar, patrimonio, vivos } = require('./nucleo');
+const { N, calcularAluguel, casa, creditar, destinoBancoOuPote, efeito, fmt, inteiro, jogador, log, novoTurno, pagar, patrimonio, vivos } = require('./nucleo');
 
 /* ------------------------------------------------------------------ */
 /* Movimento                                                           */
@@ -22,6 +22,7 @@ function andar(s, p, passos) {
   // A TV anda com o peão casa por casa, contando 1, 2, 3... (pode haver mais de um movimento por jogada)
   s.seqMov = (s.seqMov || 0) + 1;
   s.movimentos = [...(s.movimentos || []), { id: s.seqMov, jogadorId: p.id, de, passos, em: Date.now() }].slice(-6);
+  efeito(s, 'mover', { jogadorId: p.id, de, passos });
   if (passos >= 0) {
     const para = (de + passos) % total;
     const passouInicio = de + passos >= total;
@@ -46,6 +47,7 @@ function irPara(s, p, destino) {
 
 function prender(s, p, motivo) {
   p.posicao = indicePrisao(s);
+  efeito(s, 'prisao', { jogadorId: p.id, entrou: true, casa: p.posicao, motivo });
   p.preso = true;
   p.tentativasPrisao = 0;
   p.duplas = 0;
@@ -56,6 +58,7 @@ function prender(s, p, motivo) {
 function sairDaPrisao(s, p, motivo) {
   p.preso = false;
   p.tentativasPrisao = 0;
+  efeito(s, 'prisao', { jogadorId: p.id, entrou: false, casa: p.posicao, motivo });
   log(s, `${p.nome} saiu da Prisão (${motivo}).`, 'info', [p.id]);
 }
 
@@ -65,6 +68,7 @@ function aoParar(s, p) {
   // A TV mostra a casa (foto, cidade, dono) quando o seqParada muda
   s.seqParada = (s.seqParada || 0) + 1;
   s.ultimaParada = { id: s.seqParada, jogadorId: p.id, casa: i, em: Date.now() };
+  efeito(s, 'parada', { jogadorId: p.id, casa: i });
   switch (c.tipo) {
     case 'propriedade':
     case 'empresa': {
@@ -116,7 +120,7 @@ function aoParar(s, p) {
       if (s.regras.estacionamentoAcumula && s.pote > 0) {
         const v = s.pote;
         s.pote = 0;
-        creditar(s, p, v, 'prêmio acumulado da Parada Livre');
+        creditar(s, p, v, 'prêmio acumulado da Parada Livre', 'pote');
       }
       break;
     case 'prisao':
@@ -208,6 +212,19 @@ function aplicarCarta(s, p, a) {
     const texto = a.texto ? `“${String(a.texto).slice(0, 120)}”` : `carta de ${s.edicao.nomeCartas || 'Notícias'}`;
     log(s, `${p.nome} tirou: ${texto}.`, 'sorte', [p.id]);
     const valor = a.valor != null && a.valor !== '' ? inteiro(a.valor, 0, 1e7, 'Valor') : 0;
+    // A TV mostra a carta virando antes do efeito dela (dinheiro, caminhada, prisão...)
+    efeito(s, 'noticia', {
+      jogadorId: p.id,
+      carta: {
+        titulo: String(a.titulo || '').slice(0, 60),
+        texto: String(a.texto || '').slice(0, 160),
+        tipo: a.cartaTipo === 'reves' ? 'reves' : a.cartaTipo === 'sorte' ? 'sorte' : '',
+        efeito: String(a.efeito || ''),
+        valor,
+        passos: a.passos != null ? Number(a.passos) || 0 : undefined,
+        destinoNome: a.destinoNome ? String(a.destinoNome).slice(0, 60) : undefined,
+      },
+    });
     // Guarda no inventário do jogador as cartas que ele tirou (as 30 mais recentes)
     if (!Array.isArray(p.noticias)) p.noticias = [];
     p.noticias.push({

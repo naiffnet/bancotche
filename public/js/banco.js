@@ -222,6 +222,7 @@
           <div style="display:grid;gap:8px">
             <label><input type="checkbox" data-efeito-tv="fotosNaTv" style="width:auto" ${r.fotosNaTv !== false ? 'checked' : ''}> 📸 Mostrar a foto da casa onde o jogador parou</label>
             <label><input type="checkbox" data-efeito-tv="reacoes" style="width:auto" ${r.reacoes !== false ? 'checked' : ''}> 😀 Permitir reações (emojis) dos jogadores</label>
+            <label><input type="checkbox" data-efeito-tv="animacoes" style="width:auto" ${r.animacoes !== false ? 'checked' : ''}> ✨ Animar as ações (aluguel, compra, obras, prisão...). Desligue para partidas rápidas</label>
           </div>
           <p class="mut" style="margin:8px 0 0;font-size:.8rem">Vale na hora, sem desfazer nada da partida.</p>
           ${tvIpHTML()}
@@ -590,6 +591,7 @@
             <label><input type="checkbox" id="rPixAuth" style="width:auto" ${r.pixAuth ? 'checked' : ''}> Exigir autenticação PIX (Selfie ou Senha)</label>
             <label><input type="checkbox" id="rFotosTv" style="width:auto" ${r.fotosNaTv !== false ? 'checked' : ''}> 📸 TV mostra a foto da casa onde o jogador parou</label>
             <label><input type="checkbox" id="rReacoes" style="width:auto" ${r.reacoes !== false ? 'checked' : ''}> 😀 Jogadores podem mandar reações (emojis) para a TV</label>
+            <label><input type="checkbox" id="rAnimacoes" style="width:auto" ${r.animacoes !== false ? 'checked' : ''}> ✨ TV anima as ações (aluguel, compra, obras, prisão...)</label>
           </div>
           <button id="btnSalvarRegras" class="sec" style="width:100%;margin-top:12px">Salvar regras</button>
         </div>
@@ -621,6 +623,7 @@
           pixAuth: document.getElementById('rPixAuth').checked,
           fotosNaTv: document.getElementById('rFotosTv').checked,
           reacoes: document.getElementById('rReacoes').checked,
+          animacoes: document.getElementById('rAnimacoes').checked,
         },
       }).then(() => BI.toast('Regras salvas!')).catch(() => {});
     }
@@ -1136,5 +1139,5 @@
       } else {
         render();
       }
-    });
+    }, { segurar: 'cel', aviso: true }); // a TV mostra a jogada primeiro; o celular atualiza depois
   })();

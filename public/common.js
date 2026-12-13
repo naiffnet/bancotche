@@ -60,12 +60,77 @@ const BI = (() => {
    * Recebe o estado em tempo real (SSE). Com { atualizarACada: ms }, também busca o estado
    * de tempos em tempos e reabre a conexão se ela caiu (navegadores de TV costumam derrubá-la).
    */
+  /* ---------- Relógio do servidor e espera pela TV ---------- */
+  let difRelogio = 0; // relógio do servidor menos o deste aparelho (TVs costumam estar com a hora errada)
+  const agoraServidor = () => Date.now() + difRelogio;
+
+  /** Aviso no celular enquanto a TV encena a jogada (dados, caminhada, ação da casa). */
+  let avisoEl = null;
+  let avisoTimer = null;
+  function avisoEspera(ate, verAgora) {
+    clearInterval(avisoTimer);
+    if (!ate) {
+      if (avisoEl) avisoEl.remove();
+      avisoEl = null;
+      return;
+    }
+    if (!avisoEl) {
+      avisoEl = document.createElement('div');
+      avisoEl.className = 'espera-tv';
+      avisoEl.innerHTML = `<div class="espera-tv-caixa"><div class="espera-tv-icone">📺</div><div class="espera-tv-titulo">Jogada em andamento</div><div class="espera-tv-sub">Acompanhe na TV… <span class="espera-tv-seg"></span></div><button class="sec espera-tv-ver" type="button">Ver agora</button></div>`;
+      document.body.appendChild(avisoEl);
+    }
+    avisoEl.querySelector('.espera-tv-ver').onclick = verAgora;
+    const seg = avisoEl.querySelector('.espera-tv-seg');
+    const tique = () => { seg.textContent = `${Math.max(1, Math.ceil((ate - agoraServidor()) / 1000))}s`; };
+    tique();
+    avisoTimer = setInterval(tique, 500);
+  }
+
+  /**
+   * Segura o estado novo até a TV terminar de encenar a jogada (s.revelar.tv ou .cel).
+   * Assim saldos, histórico, cartas e botões só aparecem depois da animação, na ordem certa.
+   */
+  function criarEspera(exibir, opcoes) {
+    const chave = opcoes.segurar === 'tv' ? 'tv' : 'cel';
+    let primeira = true;
+    let ultimo = null;
+    let timer = null;
+    let liberadoAte = 0;
+    function avaliar() {
+      clearTimeout(timer);
+      const s = ultimo;
+      if (!s) return;
+      const ate = (s.revelar && s.revelar[chave]) || 0;
+      const falta = ate - agoraServidor();
+      if (falta <= 0 || ate <= liberadoAte) {
+        if (opcoes.aviso) avisoEspera(null);
+        exibir(s);
+        return;
+      }
+      if (opcoes.aviso && falta > 700) avisoEspera(ate, () => { liberadoAte = ate; avaliar(); });
+      timer = setTimeout(avaliar, Math.min(falta + 40, 60000));
+    }
+    return (s) => {
+      if (s && typeof s.agora === 'number') difRelogio = s.agora - Date.now();
+      ultimo = s;
+      if (opcoes.aoChegar) opcoes.aoChegar(s, primeira);
+      if (primeira) {
+        // Acabou de abrir a tela: mostra o estado como está (sem reencenar jogadas antigas)
+        primeira = false;
+        exibir(s);
+        return;
+      }
+      avaliar();
+    };
+  }
+
   function conectar(aoReceber, opcoes = {}) {
     let es = null;
     let offlineEl = null;
     // O servidor foi reiniciado (versão nova)? Recarrega a página para pegar o código novo.
     let versaoVista = null;
-    const receberOriginal = aoReceber;
+    const receberOriginal = opcoes.segurar ? criarEspera(aoReceber, opcoes) : aoReceber;
     aoReceber = (s) => {
       if (s && s.versaoServidor) {
         if (versaoVista && s.versaoServidor !== versaoVista && !estaEditando(document.body)) {
@@ -904,8 +969,9 @@ const BI = (() => {
    * parados e bem visíveis por PARADO_MS. Devolve o tempo até os dados saírem da tela (ms).
    */
   const ROLA_MS = 2600; // rolando
-  const PARADO_MS = 3000; // parados, mostrando o resultado
-  function animarDados(d1, d2, nome) {
+  const PARADO_PADRAO_MS = 3000; // parados, mostrando o resultado (na TV, o tempo vem da jogada)
+  function animarDados(d1, d2, nome, opcoes = {}) {
+    const PARADO_MS = opcoes.paradoMs > 0 ? opcoes.paradoMs : PARADO_PADRAO_MS;
     const fx = camadaFx();
     const caixa = document.createElement('div');
     caixa.className = 'fx-dados';
@@ -960,11 +1026,11 @@ const BI = (() => {
    * TV: o peão anda casa por casa, e cada casa percorrida ganha um número (1, 2, 3...).
    * casaEl(i) devolve o elemento da casa i no tabuleiro. Devolve a duração (ms).
    */
-  function animarCaminhada(jogador, de, passos, total, casaEl) {
+  function animarCaminhada(jogador, de, passos, total, casaEl, passoFixo) {
     const n = Math.abs(passos);
     if (!n || !jogador) return 0;
     const dir = passos > 0 ? 1 : -1;
-    const passoMs = Math.max(140, Math.min(420, 5200 / n));
+    const passoMs = passoFixo > 0 ? passoFixo : Math.max(140, Math.min(420, 5200 / n));
     const fx = camadaFx();
     const peao = document.createElement('div');
     peao.className = 'fx-peao';
@@ -984,6 +1050,7 @@ const BI = (() => {
     };
     peao.style.transition = 'none';
     ir(de, false);
+    void peao.getBoundingClientRect(); // aplica a posição inicial antes de animar (senão ele "voa" do canto da tela)
     for (let k = 1; k <= n; k++) {
       setTimeout(() => {
         const i = de + dir * k;
@@ -1017,7 +1084,7 @@ const BI = (() => {
    * Casa em que o jogador parou, em tela cheia (TV): foto da rua (campo imagem da casa)
    * com zoom lento; sem foto, um cartão na cor do grupo com o ícone da casa.
    */
-  function animarParada(s, parada) {
+  function animarParada(s, parada, ms = 7200) {
     const c = s.edicao.casas[parada.casa];
     if (!c || ['sorte', 'prisao', 'inicio'].includes(c.tipo)) return;
     const quem = s.jogadores.find((j) => j.id === parada.jogadorId);
@@ -1059,8 +1126,197 @@ const BI = (() => {
       img.src = c.imagem;
     }
     fx.appendChild(caixa);
-    setTimeout(() => caixa.classList.add('saindo'), 6500);
-    setTimeout(() => caixa.remove(), 7200);
+    setTimeout(() => caixa.classList.add('saindo'), Math.max(600, ms - 600));
+    setTimeout(() => caixa.remove(), ms);
+  }
+
+  /* ---------- Animações das ações na TV (aluguel, compra, obra, prisão...) ---------- */
+
+  /** Sons curtos das ações (sintetizados, sem arquivos). */
+  function somAcao(tipo) {
+    if (!audio || audio.state !== 'running') return;
+    try {
+      if (tipo === 'moedas') for (let k = 0; k < 7; k++) { tom(1700 + rnd(-200, 300), k * 0.09, 0.1, 'triangle', 0.07); tom(2500, k * 0.09 + 0.04, 0.12, 'triangle', 0.04); }
+      else if (tipo === 'caixa') { tom(1200, 0, 0.08, 'square', 0.05); tom(1800, 0.09, 0.25, 'triangle', 0.08); }
+      else if (tipo === 'carimbo') { ruido(0, 0.18, 0.9, 180, 'lowpass'); tom(110, 0, 0.2, 'sine', 0.2, 60); }
+      else if (tipo === 'martelo') for (let k = 0; k < 3; k++) { ruido(k * 0.38, 0.12, 0.8, 600); tom(220, k * 0.38, 0.15, 'square', 0.06, 120); }
+      else if (tipo === 'grades') { for (let k = 0; k < 4; k++) tom(320 - k * 30, k * 0.07, 0.35, 'sawtooth', 0.05, 200); ruido(0.32, 0.3, 0.7, 900); }
+      else if (tipo === 'soltura') { tom(520, 0, 0.12, 'triangle', 0.08); tom(780, 0.12, 0.25, 'triangle', 0.08); }
+      else if (tipo === 'obra') { ruido(0, 0.12, 0.7, 300, 'lowpass'); tom(660, 0.12, 0.15, 'triangle', 0.07); tom(990, 0.25, 0.2, 'triangle', 0.07); }
+      else if (tipo === 'cadeado') { tom(1400, 0, 0.05, 'square', 0.06); tom(900, 0.07, 0.08, 'square', 0.06); }
+      else if (tipo === 'carta') { ruido(0, 0.25, 0.25, 3000, 'highpass'); tom(700, 0.3, 0.2, 'sine', 0.06, 1100); }
+      else if (tipo === 'falencia') { tom(400, 0, 1.4, 'sawtooth', 0.07, 60); ruido(1.1, 0.5, 0.8, 200, 'lowpass'); }
+      else if (tipo === 'dupla') { tom(660, 0, 0.12, 'triangle', 0.08); tom(880, 0.12, 0.12, 'triangle', 0.08); tom(1320, 0.24, 0.25, 'triangle', 0.08); }
+    } catch { /* sem som */ }
+  }
+
+  /** Faixa grande no alto da TV contando o que está acontecendo. */
+  function faixaTv(html, ms = 2400, cor = '#fbbf24') {
+    const fx = camadaFx();
+    const el = document.createElement('div');
+    el.className = 'fx-aviso';
+    el.style.setProperty('--cor', cor);
+    el.innerHTML = html;
+    fx.appendChild(el);
+    setTimeout(() => el.classList.add('saindo'), Math.max(400, ms - 450));
+    setTimeout(() => el.remove(), ms);
+    return el;
+  }
+
+  const centroDe = (r) => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+
+  /**
+   * Dinheiro voando: notas e moedas saem de quem paga e chegam em quem recebe.
+   * lista: [{ de, para, valor, motivo }]; rectDe(id) devolve o retângulo na tela (jogador, banco ou pote);
+   * aoChegar(item) é chamado quando as notas chegam (para atualizar o saldo na tela).
+   */
+  function animarDinheiro(lista, opcoes) {
+    const { rectDe, nomeDe, aoChegar, ms = 2400 } = opcoes;
+    const fx = camadaFx();
+    const voo = Math.min(1300, ms * 0.5);
+    const total = lista.reduce((t, x) => t + x.valor, 0);
+    const motivo = lista[0]?.motivo || '';
+    const nomes = (ids) => [...new Set(ids)].map((id) => esc(nomeDe(id))).join(', ');
+    faixaTv(`💸 <b>${nomes(lista.map((x) => x.de))}</b> → <b>${nomes(lista.map((x) => x.para))}</b> · <span class="fx-aviso-valor">${fmt(lista.length > 1 ? lista[0].valor : total)}${lista.length > 1 ? ' cada' : ''}</span>${motivo ? `<div class="fx-aviso-sub">${esc(motivo)}</div>` : ''}`, ms, '#22c55e');
+    somAcao('moedas');
+    lista.forEach((item, k) => {
+      const a = rectDe(item.de);
+      const b = rectDe(item.para);
+      setTimeout(() => aoChegar && aoChegar(item), voo + 120 + k * 120);
+      if (!a || !b) return;
+      const pa = centroDe(a);
+      const pb = centroDe(b);
+      const n = Math.min(12, 4 + Math.round(Math.log10(Math.max(10, item.valor)) * 1.5));
+      for (let j = 0; j < n; j++) {
+        const el = document.createElement('div');
+        el.className = 'fx-nota';
+        el.textContent = ['💵', '💸', '🪙', '💰'][j % 4];
+        el.style.transform = `translate(${pa.x}px, ${pa.y}px) translate(-50%, -50%) scale(.6)`;
+        fx.appendChild(el);
+        const atraso = k * 120 + j * 70;
+        const curva = rnd(-90, 90);
+        setTimeout(() => {
+          el.style.transition = `transform ${voo}ms cubic-bezier(.4,.1,.3,1), opacity .3s ${voo - 200}ms`;
+          el.style.transform = `translate(${pb.x + rnd(-12, 12)}px, ${pb.y + rnd(-12, 12)}px) translate(-50%, -50%) scale(1.1) rotate(${curva}deg)`;
+          el.style.opacity = '0';
+        }, 30 + atraso);
+        setTimeout(() => el.remove(), voo + atraso + 400);
+      }
+    });
+  }
+
+  /** Mostra "+$ 200" ou "-$ 200" subindo de um elemento (saldo do jogador). */
+  function deltaSaldo(el, valor) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const fx = camadaFx();
+    const d = document.createElement('div');
+    d.className = `fx-delta ${valor >= 0 ? 'mais' : 'menos'}`;
+    d.textContent = `${valor >= 0 ? '+' : '−'}${fmt(Math.abs(valor))}`;
+    d.style.left = `${r.left + r.width / 2}px`;
+    d.style.top = `${r.top}px`;
+    fx.appendChild(d);
+    setTimeout(() => d.remove(), 1700);
+  }
+
+  /** Número do saldo correndo do valor antigo até o novo. */
+  function contarValor(el, de, para, ms = 700) {
+    if (!el) return;
+    const t0 = performance.now();
+    el.classList.add(para >= de ? 'pisca-mais' : 'pisca-menos');
+    const passo = (t) => {
+      if (!el.isConnected) return;
+      const k = Math.min(1, (t - t0) / ms);
+      el.textContent = fmt(de + (para - de) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  /** Algo aparecendo em cima de uma casa do tabuleiro (carimbo, prédio caindo, cadeado). */
+  function efeitoNaCasa(casaEl, html, classe, ms = 2000) {
+    if (!casaEl) return null;
+    const r = casaEl.getBoundingClientRect();
+    const fx = camadaFx();
+    const el = document.createElement('div');
+    el.className = `fx-na-casa ${classe}`;
+    el.innerHTML = html;
+    el.style.left = `${r.left + r.width / 2}px`;
+    el.style.top = `${r.top + r.height / 2}px`;
+    el.style.setProperty('--lado', `${Math.max(40, Math.min(r.width, r.height))}px`);
+    fx.appendChild(el);
+    casaEl.classList.add('fx-destaque');
+    setTimeout(() => { el.classList.add('saindo'); casaEl.classList.remove('fx-destaque'); }, Math.max(400, ms - 400));
+    setTimeout(() => el.remove(), ms);
+    return el;
+  }
+
+  function animarCompra(casaEl, nome, nomeCasa, valor, cor, ms) {
+    efeitoNaCasa(casaEl, '<span>VENDIDO</span>', 'fx-carimbo', ms);
+    faixaTv(`🏠 <b>${esc(nome)}</b> comprou <b>${esc(nomeCasa)}</b>${valor ? ` por <span class="fx-aviso-valor">${fmt(valor)}</span>` : ''}`, ms, cor);
+    setTimeout(() => somAcao('carimbo'), 250);
+  }
+
+  function animarObra(casaEl, nome, nomeCasa, nivel, vendeu, ms) {
+    const hotel = nivel === 5 || (vendeu && nivel === 4);
+    const icone = hotel ? '🏨' : '🏠';
+    efeitoNaCasa(casaEl, icone, vendeu ? 'fx-demole' : 'fx-cai-casa', ms);
+    const texto = vendeu
+      ? `🔨 <b>${esc(nome)}</b> vendeu ${hotel ? 'o hotel' : 'uma casa'} de <b>${esc(nomeCasa)}</b>`
+      : `🏗️ <b>${esc(nome)}</b> construiu ${nivel === 5 ? 'um HOTEL' : `a ${nivel}ª casa`} em <b>${esc(nomeCasa)}</b>`;
+    faixaTv(texto, ms, '#38bdf8');
+    setTimeout(() => somAcao('obra'), vendeu ? 0 : 450);
+  }
+
+  function animarHipoteca(casaEl, nome, nomeCasa, hipotecada, ms) {
+    efeitoNaCasa(casaEl, hipotecada ? '🔒' : '🔓', 'fx-cadeado', ms);
+    faixaTv(hipotecada ? `🔒 <b>${esc(nome)}</b> hipotecou <b>${esc(nomeCasa)}</b>` : `🔓 <b>${esc(nome)}</b> resgatou <b>${esc(nomeCasa)}</b>`, ms, '#94a3b8');
+    somAcao('cadeado');
+  }
+
+  /** Cartão grande no meio da TV (leilão, prisão, falência). */
+  function cartaoCentro(html, classe, ms) {
+    const fx = camadaFx();
+    const el = document.createElement('div');
+    el.className = `fx-cartao ${classe}`;
+    el.innerHTML = html;
+    fx.appendChild(el);
+    setTimeout(() => el.classList.add('saindo'), Math.max(500, ms - 500));
+    setTimeout(() => el.remove(), ms);
+    return el;
+  }
+
+  function animarLeilao(nome, nomeCasa, valor, ms) {
+    cartaoCentro(`<div class="fx-martelo">🔨</div><div class="fx-cartao-titulo">VENDIDO!</div><div class="fx-cartao-sub"><b>${esc(nomeCasa)}</b> arrematada por <b>${esc(nome)}</b></div><div class="fx-cartao-valor">${fmt(valor)}</div>`, 'fx-leilao', ms);
+    somAcao('martelo');
+  }
+
+  function animarPrisao(jogador, entrou, motivo, ms) {
+    const el = cartaoCentro(`<div class="fx-cela">${avatarHTML(jogador, 'g')}<div class="fx-grades"></div></div><div class="fx-cartao-titulo">${entrou ? '⛓️ PRESO!' : '🔓 LIVRE!'}</div><div class="fx-cartao-sub"><b>${esc(jogador?.nome || '')}</b> ${entrou ? 'foi para a Prisão' : 'saiu da Prisão'}${motivo ? ` · ${esc(motivo)}` : ''}</div>`, entrou ? 'fx-preso' : 'fx-solto', ms);
+    somAcao(entrou ? 'grades' : 'soltura');
+    return el;
+  }
+
+  function animarFalencia(jogador, ms) {
+    cartaoCentro(`<div class="fx-cai-peao">${avatarHTML(jogador, 'g')}</div><div class="fx-cartao-titulo">💥 FALÊNCIA</div><div class="fx-cartao-sub"><b>${esc(jogador?.nome || '')}</b> quebrou e saiu do jogo</div>`, 'fx-falencia', ms);
+    somAcao('falencia');
+  }
+
+  /** Carta de Notícias aparecendo de costas e virando para mostrar o texto. */
+  function animarNoticia(carta, nome, nomeBaralho, ms = 5500) {
+    const fx = camadaFx();
+    const el = document.createElement('div');
+    el.className = 'fx-noticia';
+    el.innerHTML = `<div class="fx-noticia-quem">📰 ${esc(nome)} tirou uma carta</div>
+      <div class="fx-noticia-carta"><div class="fx-noticia-giro">
+        <div class="fx-noticia-verso"><span>${ehNoticias(nomeBaralho) ? '📰' : '❓'}</span><b>${esc(String(nomeBaralho || 'Notícias').toUpperCase())}</b></div>
+        <div class="fx-noticia-frente">${cartaSorteHTML(carta, nomeBaralho)}</div>
+      </div></div>`;
+    fx.appendChild(el);
+    somAcao('carta');
+    setTimeout(() => el.classList.add('virou'), 900);
+    setTimeout(() => el.classList.add('saindo'), Math.max(1200, ms - 500));
+    setTimeout(() => el.remove(), ms);
   }
 
   /* ---------- Livro-caixa do jogador (extrato com entradas, saídas e saldo) ---------- */
@@ -1092,5 +1348,5 @@ const BI = (() => {
       <p class="mut" style="margin:6px 0 0;font-size:.75rem">Mais recentes no topo · ${ext.length} lançamento(s)${ext.length >= 200 ? ' (os mais antigos saem da lista)' : ''}.</p>`;
   }
 
-  return { livroCaixaHTML, CORES, DADOS_EMOJI, MODOS_DADOS, REACOES, animarReacao, animarDados, animarCaminhada, animarParada, fogos, confete, podioHTML, mostrarPodio, esconderPodio, somLigado, textoDados, enderecoHTML, regrasHTML, comoComprarHTML, iconeEmpresa, iconeCarta, textoVistoria, vistoriaStatusHTML, ocrVistoriaHTML, urlFotoVistoria, fmt, esc, toast, acao, abrirComprovante, estaEditando, conectar, avatarHTML, comprimirFoto, corGrupo, prediosTexto, posicaoGrid40, cartaPropriedadeHTML, cartaSorteHTML };
+  return { livroCaixaHTML, CORES, DADOS_EMOJI, MODOS_DADOS, REACOES, animarReacao, animarDados, animarCaminhada, animarParada, agoraServidor, somAcao, faixaTv, animarDinheiro, deltaSaldo, contarValor, animarCompra, animarObra, animarHipoteca, animarLeilao, animarPrisao, animarFalencia, animarNoticia, fogos, confete, podioHTML, mostrarPodio, esconderPodio, somLigado, textoDados, enderecoHTML, regrasHTML, comoComprarHTML, iconeEmpresa, iconeCarta, textoVistoria, vistoriaStatusHTML, ocrVistoriaHTML, urlFotoVistoria, fmt, esc, toast, acao, abrirComprovante, estaEditando, conectar, avatarHTML, comprimirFoto, corGrupo, prediosTexto, posicaoGrid40, cartaPropriedadeHTML, cartaSorteHTML };
 })();

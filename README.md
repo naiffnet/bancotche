@@ -9,7 +9,7 @@ e um computador da casa faz o papel do banco. Não precisa de internet nem de co
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias%20obrigat%C3%B3rias-0-brightgreen)
-![Testes](https://img.shields.io/badge/testes-50%20passando-success)
+![Testes](https://img.shields.io/badge/testes-55%20passando-success)
 ![Rede local](https://img.shields.io/badge/roda%20em-rede%20local-0ea5e9)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-009c3b)
 
@@ -341,7 +341,7 @@ O jogo foi feito para a rede de casa, mas não confia em quem está nela:
 npm test
 ```
 
-São **50 testes** com o executor nativo do Node (`node:test`), sem dependências:
+São **55 testes** com o executor nativo do Node (`node:test`), sem dependências:
 
 - **`tests/engine.test.js`**: regras do jogo (aluguel, grupos, construção uniforme, hipoteca, prisão, duplas, falência, leilão, cartas, PIX, negociação, vistoria, extrato, tabuleiro novo pela foto…).
 - **`tests/server.test.js`**: sobe o servidor de verdade numa pasta temporária e joga uma partida completa por HTTP, incluindo tempo real, fotos, permissões dos comprovantes e limpeza no fim do jogo.

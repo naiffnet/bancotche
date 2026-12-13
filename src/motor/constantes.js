@@ -25,6 +25,7 @@ const REGRAS_PADRAO = {
   dados: 'banqueiro', // 'banqueiro' | 'digitados' | 'app' | 'ambos'
   fotosNaTv: true, // TV mostra a foto/cartão da casa em que o jogador parou
   reacoes: true, // jogadores podem mandar reações (emojis) para a TV
+  animacoes: true, // TV anima as ações (aluguel, compra, obra, prisão...); desligado: só dados, caminhada e casa
 };
 const MODOS_DADOS = ['banqueiro', 'digitados', 'app', 'ambos'];
 const REACOES = ['palmas', 'vaia', 'raiva', 'dinheiro', 'risada', 'susto', 'festa', 'coracao'];

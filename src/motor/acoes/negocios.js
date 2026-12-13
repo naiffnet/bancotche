@@ -5,7 +5,7 @@
  */
 const crypto = require('crypto');
 const { erro } = require('../constantes');
-const { N, casa, creditar, fmt, hashSenhaPix, indicesDoGrupo, inteiro, jogador, lancar, log, nomeDe, pagar, quitarDividas, receber } = require('../nucleo');
+const { N, casa, creditar, efeito, fmt, hashSenhaPix, indicesDoGrupo, inteiro, jogador, lancar, log, nomeDe, pagar, quitarDividas, receber } = require('../nucleo');
 const { exigeBanco, exigeFase, exigeJogador } = require('../permissoes');
 
 const acoes = {
@@ -42,6 +42,7 @@ const acoes = {
     const selo = authModo === 'selfie' ? '🤳 Selfie' : authModo === 'senha' ? '🔐 Senha' : 'PIX';
     const destId = para === 'banco' ? 'banco' : para.id;
     p.saldo -= valor;
+    efeito(s, 'dinheiro', { de: p.id, para: destId, valor, motivo: `PIX — ${motivoBase}` });
     lancar(s, p, -valor, `PIX enviado — ${motivoBase} [${pixId}]`, nomeDe(s, destId));
     receber(s, destId, valor, `PIX recebido — ${motivoBase} [${pixId}]`, p.id);
     log(
@@ -122,6 +123,8 @@ const acoes = {
     if (comprador.saldo < o.valor) throw erro(`${comprador.nome} não tem saldo suficiente.`);
     comprador.saldo -= o.valor;
     vendedor.saldo += o.valor;
+    efeito(s, 'dinheiro', { de: comprador.id, para: vendedor.id, valor: o.valor, motivo: `compra de ${c.nome}` });
+    efeito(s, 'compra', { jogadorId: comprador.id, casa: o.casa, valor: o.valor });
     lancar(s, comprador, -o.valor, `compra de ${c.nome} (negociação)`, vendedor.nome);
     lancar(s, vendedor, o.valor, `venda de ${c.nome} (negociação)`, comprador.nome);
     quitarDividas(s, vendedor);

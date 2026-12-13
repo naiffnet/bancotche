@@ -5,7 +5,7 @@
  */
 const crypto = require('crypto');
 const { erro } = require('../constantes');
-const { N, casa, creditar, fmt, indicesDoGrupo, inteiro, jogador, lancar, log, temGrupo } = require('../nucleo');
+const { N, casa, creditar, efeito, fmt, indicesDoGrupo, inteiro, jogador, lancar, log, temGrupo } = require('../nucleo');
 const { exigeBanco, exigeDono, exigeFase, exigeJogador } = require('../permissoes');
 
 const acoes = {
@@ -41,6 +41,8 @@ const acoes = {
     p.saldo -= c.precoCasa;
     lancar(s, p, -c.precoCasa, `construção em ${c.nome}`, 'Banco');
     pr.casas += 1;
+    efeito(s, 'obra', { jogadorId: p.id, casa: i, nivel: pr.casas });
+    efeito(s, 'dinheiro', { de: p.id, para: 'banco', valor: c.precoCasa, motivo: `construção em ${c.nome}` });
     log(s, `${p.nome} construiu ${pr.casas === 5 ? 'um HOTEL' : `a ${pr.casas}ª casa`} em ${c.nome} (${fmt(c.precoCasa)}).`, 'construcao', [p.id]);
   },
 
@@ -83,7 +85,9 @@ const acoes = {
       if (p.saldo < valor) throw erro(`${p.nome} não tem saldo suficiente (${fmt(valor)}).`);
       p.saldo -= valor;
       lancar(s, p, -valor, `título de ${c.nome}`, 'Banco');
+      efeito(s, 'dinheiro', { de: p.id, para: 'banco', valor, motivo: `título de ${c.nome}` });
     }
+    efeito(s, 'compra', { jogadorId: p.id, casa: i, valor: cobrar ? valor : 0 });
     pr.dono = p.id;
     pr.casas = 0;
     pr.hipotecada = false;
@@ -107,6 +111,7 @@ const acoes = {
       if (pr.casas < max) throw erro('Construção uniforme: venda primeiro nos terrenos com mais casas.');
     }
     pr.casas -= 1;
+    efeito(s, 'obra', { jogadorId: p.id, casa: i, nivel: pr.casas, vendeu: true });
     creditar(s, p, Math.floor(c.precoCasa / 2), `venda de construção em ${c.nome} ao Banco (50%)`);
   },
 
@@ -121,6 +126,7 @@ const acoes = {
       throw erro('Venda as construções do grupo antes de hipotecar.');
     }
     pr.hipotecada = true;
+    efeito(s, 'hipoteca', { jogadorId: p.id, casa: i, hipotecada: true });
     creditar(s, p, c.hipoteca, `hipoteca de ${c.nome}`);
   },
 
@@ -135,6 +141,8 @@ const acoes = {
     if (p.saldo < custo) throw erro(`Saldo insuficiente (resgate custa ${fmt(custo)}).`);
     p.saldo -= custo;
     lancar(s, p, -custo, `resgate da hipoteca de ${c.nome}`, 'Banco');
+    efeito(s, 'dinheiro', { de: p.id, para: 'banco', valor: custo, motivo: `resgate de ${c.nome}` });
+    efeito(s, 'hipoteca', { jogadorId: p.id, casa: i, hipotecada: false });
     pr.hipotecada = false;
     log(s, `${p.nome} resgatou a hipoteca de ${c.nome} por ${fmt(custo)}.`, 'pagamento', [p.id]);
   },
