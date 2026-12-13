@@ -9,7 +9,7 @@ e um computador da casa faz o papel do banco. Não precisa de internet nem de co
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white)
 ![Dependências](https://img.shields.io/badge/depend%C3%AAncias%20obrigat%C3%B3rias-0-brightgreen)
-![Testes](https://img.shields.io/badge/testes-49%20passando-success)
+![Testes](https://img.shields.io/badge/testes-50%20passando-success)
 ![Rede local](https://img.shields.io/badge/roda%20em-rede%20local-0ea5e9)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-009c3b)
 
@@ -75,7 +75,21 @@ A **TV** (imagem do topo) é só leitura: abre no navegador da Google TV ou de q
 
 ## Começando
 
-### Requisitos
+### Programa do Windows (sem instalar nada)
+
+O arquivo **`Banco Tche.exe`** já traz tudo dentro: o Node, o servidor, o QR Code e a leitura da foto do tabuleiro. Basta copiar para o computador que vai ser o banco e dar dois cliques. Não precisa instalar nada nem ter internet. O computador continua sendo o servidor, e celulares e TV entram pelo navegador, como sempre.
+
+A janela mostra o endereço, o PIN do banqueiro e o QR Code, com botões para abrir o painel do banqueiro e a tela da TV. Fechar a janela encerra o jogo e o servidor; a partida fica salva e continua de onde parou na próxima vez. As partidas ficam salvas em `%LOCALAPPDATA%\BancoTche\dados`.
+
+Para gerar o `.exe` (em `dist\`), num computador com Node 18+ e o .NET Framework 4 que já vem no Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\gerar-exe.ps1 -Testar
+```
+
+`-Testar` abre o programa, espera o jogo entrar no ar, salva uma foto da janela em `dist\janela.png` e fecha.
+
+### Requisitos (rodando pelo Node)
 
 - **Node.js 18 ou mais novo** ([nodejs.org](https://nodejs.org), versão LTS).
 - Um computador e os celulares **no mesmo Wi-Fi**. A TV é opcional.
@@ -120,6 +134,7 @@ Todos abrem **`http://bancotche.local`** (ou leem o QR Code da TV) e escolhem **
 | `MDNS` | ligado | `MDNS=0` desliga o anúncio do nome `.local`. |
 | `HOST_IP` | detectado | Força o IP usado no QR Code (útil com várias placas de rede). |
 | `DADOS_DIR` | `./dados` | Pasta onde a partida, as fotos e os tabuleiros novos são salvos. |
+| `REDE_LOCAL` | ligado | `REDE_LOCAL=0` desliga o bloqueio de aparelhos de fora da rede local. |
 
 ## Como jogar
 
@@ -306,6 +321,7 @@ O servidor e o motor usam **só módulos nativos do Node** (`http`, `fs`, `crypt
 | `GET` | `/api/comprovante/:pixId` | Selfie de um PIX. Exige `X-Pin` (banqueiro) ou `X-Token` de quem participou. |
 | `GET` | `/api/vistoria/foto` · `/api/tabnovo/foto` · `/api/tabnovo/casa/:i` | Fotos e recortes da vistoria e do tabuleiro novo. |
 | `GET` | `/api/qr.svg` | QR Code com o endereço do servidor. |
+| `GET` | `/api/qr.png` | O mesmo QR Code em PNG (usado pelo programa do Windows). |
 
 ## Segurança e privacidade
 
@@ -316,6 +332,7 @@ O jogo foi feito para a rede de casa, mas não confia em quem está nela:
 - **Selfies de PIX** só para o banqueiro, quem enviou e quem recebeu, sem cache no navegador.
 - **Textos escapados** em todas as telas: nomes, motivos de PIX e cartas aparecem como texto, nunca como HTML. Cabeçalhos `nosniff` e CSP (`object-src 'none'`).
 - **Fotos validadas** (JPEG, PNG ou WebP em base64, até 2 MB; 4 MB para o tabuleiro).
+- **Só a rede de casa entra**: conexões de endereços que não são da rede local (fora de 10.x, 172.16–31.x, 192.168.x, link-local e o próprio computador) são derrubadas antes de qualquer resposta, mesmo que alguém abra a porta no roteador.
 - **Nada sai da rede local** e tudo da partida é apagado quando ela termina.
 
 ## Testes
@@ -324,10 +341,11 @@ O jogo foi feito para a rede de casa, mas não confia em quem está nela:
 npm test
 ```
 
-São **49 testes** com o executor nativo do Node (`node:test`), sem dependências:
+São **50 testes** com o executor nativo do Node (`node:test`), sem dependências:
 
 - **`tests/engine.test.js`**: regras do jogo (aluguel, grupos, construção uniforme, hipoteca, prisão, duplas, falência, leilão, cartas, PIX, negociação, vistoria, extrato, tabuleiro novo pela foto…).
 - **`tests/server.test.js`**: sobe o servidor de verdade numa pasta temporária e joga uma partida completa por HTTP, incluindo tempo real, fotos, permissões dos comprovantes e limpeza no fim do jogo.
+- **`tests/redeLocal.test.js`**: quais endereços contam como rede local.
 
 ## Créditos
 

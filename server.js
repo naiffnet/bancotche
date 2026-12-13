@@ -27,6 +27,7 @@ const NOME_LOCAL = String(process.env.NOME_LOCAL || 'bancotche').toLowerCase().r
 const MDNS_LIGADO = process.env.MDNS !== '0';
 const mdns = require('./src/mdns');
 const ocr = require('./src/ocr');
+const { ipLocal: ipDaRedeLocal } = require('./src/redeLocal');
 // Muda a cada reinício e a cada partida encerrada: as telas se recarregam sozinhas
 let VERSAO_SERVIDOR = crypto.randomBytes(4).toString('hex');
 const PIN = process.env.PIN || String(crypto.randomInt(1000, 10000));
@@ -707,6 +708,12 @@ const servidor = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
       return res.end(svg);
     }
+    if (rota === '/api/qr.png' && req.method === 'GET') {
+      if (!QR) return json(res, 404, { erro: 'QR indisponível' });
+      const png = await QR.toBuffer(URL_LAN, { type: 'png', margin: 2, scale: 8 });
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
+      return res.end(png);
+    }
     if (rota === '/api/acao' && req.method === 'POST') return await tratarAcao(req, res);
     if (req.method === 'GET') return estatico(req, res, rota);
     json(res, 405, { erro: 'Método não permitido' });
@@ -717,6 +724,12 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
+/** Para o programa do Windows (Banco Tchê.exe): uma linha que ele lê para mostrar endereço, PIN e QR. */
+function avisarLancador() {
+  if (process.env.LANCADOR !== '1') return;
+  console.log(`@@LANCADOR ${JSON.stringify({ url: URL_LAN, urlNome: URL_NOME, porta: PORT, pin: PIN, local: `http://127.0.0.1:${PORT}` })}`);
+}
+
 function aoIniciar() {
   // Partida salva já encerrada (servidor caiu no fim do jogo): zera tudo também
   if (estado.fase === 'encerrada') limparServidor(estado);
@@ -726,9 +739,11 @@ function aoIniciar() {
       nomeAtivo = false;
       definirUrls();
       console.log(`   (Aviso: não foi possível anunciar ${NOME_LOCAL}.local: ${msg}. Use o endereço pelo IP.)`);
+      avisarLancador();
     });
   }
   definirUrls();
+  avisarLancador();
   console.log('');
   console.log('  ==============================================');
   console.log('   BANCO TCHÊ — servidor local');
@@ -747,6 +762,13 @@ function aoIniciar() {
   console.log('  ==============================================');
   console.log('   Todos precisam estar no mesmo Wi-Fi.');
   console.log('');
+}
+
+// Só a rede de casa: conexões vindas da internet são derrubadas antes de qualquer resposta
+if (process.env.REDE_LOCAL !== '0') {
+  servidor.on('connection', (socket) => {
+    if (!ipDaRedeLocal(socket.remoteAddress)) socket.destroy();
+  });
 }
 
 let portaOcupada = ''; // motivo de a porta 80 não estar disponível (o endereço ganha ":3210")
