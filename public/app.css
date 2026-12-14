@@ -295,11 +295,12 @@ body.tv { padding: 0; overflow: hidden; height: 100vh; }
 .cf-padrao { position: absolute; inset: 0; background:
   radial-gradient(circle at 50% 45%, #166534 0%, #052e16 70%),
   repeating-linear-gradient(45deg, rgba(250,204,21,.05) 0 2px, transparent 2px 26px); background-blend-mode: overlay; }
-.cf-foto { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transform: scale(1.04);
-  transition: opacity 2s ease, transform 12s linear; }
-.cf-foto.visivel { opacity: 1; transform: scale(1.16); }
-/* Véu escuro: deixa o jogador sempre legível, qualquer que seja a foto */
-.centro-fundo::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+.cf-foto { position: absolute; inset: 0; opacity: 0; transition: opacity 2s ease; }
+.cf-foto.visivel { opacity: 1; }
+.cf-img { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.04); transition: transform 12s linear; }
+.cf-foto.visivel .cf-img { transform: scale(1.16); }
+/* Véu escuro sobre a foto: deixa o jogador sempre legível, qualquer que seja a foto */
+.cf-foto::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: radial-gradient(ellipse at 50% 46%, rgba(2,20,10,.30) 0%, rgba(2,20,10,.62) 55%, rgba(2,20,10,.88) 100%); }
 .cf-legenda { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 1.6cqw 2cqw; text-align: center; color: #fde68a;
   font: 700 clamp(10px, 1.5cqw, 30px) system-ui, sans-serif; text-shadow: 0 2px 6px #000; background: linear-gradient(transparent, rgba(0,0,0,.55)); }

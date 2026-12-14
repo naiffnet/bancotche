@@ -38,8 +38,8 @@
       img.onload = () => {
         const camada = document.createElement('div');
         camada.className = 'cf-foto';
-        camada.style.backgroundImage = `url("${img.src}")`;
-        camada.innerHTML = `<div class="cf-legenda">📍 ${BI.esc(f.nome)}${f.cidade ? ` · ${BI.esc(f.cidade)}` : ''}${f.credito ? `<span>${BI.esc(f.credito)}</span>` : ''}</div>`;
+        // A foto (com zoom lento) e a legenda ficam separadas: a legenda não cresce nem sai da borda
+        camada.innerHTML = `<div class="cf-img" style="background-image:url(&quot;${BI.esc(img.src)}&quot;)"></div><div class="cf-legenda">📍 ${BI.esc(f.nome)}${f.cidade ? ` · ${BI.esc(f.cidade)}` : ''}${f.credito ? `<span>${BI.esc(f.credito)}</span>` : ''}</div>`;
         fundoEl.appendChild(camada);
         void camada.offsetWidth; // aplica o estado inicial antes de começar a aparecer
         camada.classList.add('visivel');

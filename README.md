@@ -13,7 +13,7 @@ e um computador da casa faz o papel do banco. Não precisa de internet nem de co
 ![Rede local](https://img.shields.io/badge/roda%20em-rede%20local-0ea5e9)
 ![Idioma](https://img.shields.io/badge/idioma-pt--BR-009c3b)
 
-<img src="docs/img/tv.jpg" alt="Tela da TV: tabuleiro com as 40 casas, peões, carta de Notícias sorteada, ranking dos jogadores e últimas jogadas" width="820">
+<img src="docs/img/tv.jpg" alt="Tela da TV: tabuleiro com as 40 casas e peões; no centro, o jogador da vez em destaque sobre a foto da Catedral Angelopolitana; ao lado, ranking dos jogadores e últimas jogadas" width="820">
 
 </div>
 
@@ -46,7 +46,8 @@ O jogo substitui a maquininha e o dinheiro de papel: o servidor aplica as regras
 |     |     |
 | --- | --- |
 | 📱 **Carteira no celular** | Saldo, bens, compra, construção, hipoteca, PIX entre jogadores e extrato completo. |
-| 📺 **Tabuleiro na TV** | 40 casas ao vivo, ranking, dados rolando, foto da casa onde o peão parou, reações e pódio com fogos. |
+| 📺 **Tabuleiro na TV** | 40 casas ao vivo, o jogador da vez em destaque sobre fotos do RS, ranking, reações e pódio com fogos. Cabe em qualquer TV, de 960×540 a 4K. |
+| 🎬 **Jogada encenada** | Cada jogada aparece em ordem e com tempo: dados → peão andando casa a casa → foto da casa → ação (dinheiro voando de um jogador para outro, carimbo de compra, obra, prisão…). |
 | 🏦 **Painel do banqueiro** | Regras da partida, movimento dos jogadores, cofre de títulos, aprovação de obras e **↩️ Desfazer**. |
 | 🤖 **Consultor** | Recomenda comprar ou não cada imóvel, conforme o perfil do jogador (conservador, equilibrado ou agressivo), detectado pelo jeito de jogar. |
 | 📸 **Vistoria pela foto** | Fotografe o tabuleiro físico: o servidor lê as casas por OCR, acha os peões pela cor e propõe a correção, que todos aprovam no celular. |
@@ -75,6 +76,32 @@ A **TV** (imagem do topo) é só leitura: abre no navegador da Google TV ou de q
 
 ## Começando
 
+### Baixar em outro computador
+
+Tudo o que o jogo precisa está neste repositório. Escolha um jeito:
+
+- **Sem Git:** no GitHub, clique em **Code → Download ZIP** e descompacte numa pasta.
+- **Com Git:**
+
+  ```powershell
+  git clone https://github.com/naiffnet/bancotche.git
+  ```
+
+  Para pegar as novidades depois, entre na pasta e rode `git pull`.
+
+Depois, instale o **Node.js 18 ou mais novo** ([nodejs.org](https://nodejs.org), versão LTS) e dê **dois cliques em `iniciar.bat`**. Na primeira vez ele baixa os complementos (precisa de internet só nesse momento) e sobe o servidor.
+
+Três pastas **não vão para o GitHub**, de propósito (estão no `.gitignore`):
+
+| Pasta | O que é | Como obter no outro computador |
+| --- | --- | --- |
+| `node_modules\` | complementos (QR Code, leitura da foto) | o `iniciar.bat` instala sozinho na primeira vez (ou `npm install`) |
+| `dist\` | o programa `Banco Tche.exe` | gere com `windows\gerar-exe.ps1` (abaixo) |
+| `dados\` | partidas salvas, fotos e tabuleiros criados | copie a pasta `dados\` do computador antigo, se quiser continuar a partida |
+
+> [!TIP]
+> Para abrir com um clique, crie na Área de Trabalho um atalho para o `iniciar.bat` (botão direito no arquivo → **Enviar para → Área de trabalho**).
+
 ### Programa do Windows (sem instalar nada)
 
 O arquivo **`Banco Tche.exe`** já traz tudo dentro: o Node, o servidor, o QR Code e a leitura da foto do tabuleiro. Basta copiar para o computador que vai ser o banco e dar dois cliques. Não precisa instalar nada nem ter internet. O computador continua sendo o servidor, e celulares e TV entram pelo navegador, como sempre.
@@ -88,6 +115,9 @@ powershell -ExecutionPolicy Bypass -File windows\gerar-exe.ps1 -Testar
 ```
 
 `-Testar` abre o programa, espera o jogo entrar no ar, salva uma foto da janela em `dist\janela.png` e fecha.
+
+> [!NOTE]
+> O `.exe` não tem assinatura digital. Em computadores com o **Controle Inteligente de Aplicativos** do Windows 11 ligado, o Windows bloqueia o programa. Nesses computadores, use o `iniciar.bat`, que faz a mesma coisa pelo Node instalado.
 
 ### Requisitos (rodando pelo Node)
 
@@ -169,7 +199,26 @@ Na aba **📜 Perfil**, o extrato mostra rodada e hora, histórico (aluguel, com
 </details>
 
 <details>
-<summary><b>📺 Foto da casa e reações na TV</b></summary>
+<summary><b>🎬 Jogada encenada na TV</b></summary>
+
+O servidor resolve a jogada inteira na hora, mas a TV mostra cada passo **em ordem, um depois do outro**, com tempo para todos acompanharem:
+
+1. 🎲 os dados rolam;
+2. 🚶 o peão anda casa a casa (com o salário ao passar pelo Início);
+3. 📍 aparece a foto da casa onde ele parou (ou a carta de Notícias sorteada);
+4. 💸 acontece a ação: o dinheiro do aluguel voa de um jogador para o outro e os saldos contam até o valor novo; compra ganha carimbo, obra faz a casinha cair no lugar, hipoteca mostra o cadeado, prisão fecha as grades, falência e leilão têm animação própria.
+
+As **Últimas jogadas** só aparecem quando a ação termina na TV. Os celulares esperam a TV mostrar a jogada (com o aviso "Jogada em andamento…" e o botão **Ver agora**), para ninguém saber o resultado antes da hora. Quando vários peões dividem uma casa, eles encolhem para caber todos e voltam ao tamanho normal quando ficam sozinhos.
+
+O banqueiro desliga as animações das ações em **✨ Animar as ações** (ficam só dados, caminhada e foto da casa). O **↩️ Desfazer** cancela na hora a encenação que estiver passando.
+</details>
+
+<details>
+<summary><b>📺 Tela da TV, fotos e reações</b></summary>
+
+O centro do tabuleiro mostra só **o jogador da vez**, grande, com um anel pulsando na cor dele. Ao fundo passam as fotos dos lugares do tabuleiro, uma a cada 9 segundos, com zoom lento, o nome do lugar, a cidade e o crédito da foto.
+
+A tela **se ajusta ao tamanho da TV**: o tabuleiro é sempre quadrado e cabe na altura, e o painel de jogadores e o histórico ocupam o resto, com letras proporcionais à tela. Funciona de 960×540 a 4K, em 4:3, ultrawide e com a TV em pé (tabuleiro em cima, painel embaixo).
 
 Quando um jogador para numa casa, a TV mostra a casa em tela cheia: nome, cidade, descrição, preço ou dono. As 22 casas de rua ou lugar têm foto em `public/img/casas/` (licença livre, Wikimedia Commons), com zoom lento e o crédito do autor. Casa sem foto mostra um cartão ilustrado na cor do grupo.
 
@@ -224,6 +273,8 @@ O banqueiro troca de tabuleiro em **📚 Inventário** e pode editar preços e c
 <summary><b>🏆 Fim de jogo</b></summary>
 
 Quando a partida termina (banqueiro encerra, sobra um só jogador ou acaba o limite de rodadas), a TV mostra o **pódio** em tela cheia: 3º, 2º e 1º sobem, coroa no vencedor, fogos e confete. O servidor então **apaga tudo** da partida (jogadores, jogadas, fotos, extratos, comprovantes e Desfazer) e as telas recarregam do zero. Ficam só as regras e o tabuleiro escolhidos.
+
+O pódio continua nas telas até **o primeiro jogador entrar na próxima partida**. O banqueiro também pode tirá-lo antes, com **✖️ Fechar o pódio agora**.
 </details>
 
 ## Arquitetura
@@ -285,6 +336,7 @@ src/motor/
   nucleo.js            criação da partida, consultas e dinheiro (extrato)
   permissoes.js        quem pode fazer cada ação
   movimento.js         andar, prisão, casa onde parou, vez, fim de jogo, cartas
+  jogada.js            linha do tempo de cada jogada (etapas e tempos que a TV encena)
   acoes/               mais de 50 ações: jogadores, partida, propriedades, negocios, vistoria
 src/consultor.js       Consultor (perfil do jogador e recomendação de compra)
 src/ocr.js             OCR local (Tesseract) da foto do tabuleiro
