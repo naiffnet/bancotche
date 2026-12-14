@@ -259,43 +259,91 @@ td, th { padding: 4px; border-bottom: 1px solid #263244; text-align: left; }
 td input, td select { padding: 6px; font-size: .85rem; }
 .esconder { display: none !important; }
 
-/* ---------- TV ---------- */
+/* ---------- TV ----------
+   Tudo se ajusta ao tamanho da tela: o "rem" da TV acompanha a altura (e a largura, em telas
+   mais quadradas), o tabuleiro é sempre quadrado e cabe na altura, e o painel lateral ocupa o resto.
+   Dentro do tabuleiro, as medidas usam "cqw" (porcentagem da largura do tabuleiro). */
+html.tv { font-size: 16px; font-size: clamp(9px, min(1.5vh, 1.15vw), 34px); }
 body.tv { padding: 0; overflow: hidden; height: 100vh; }
-.tv-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; height: 100vh; padding: 16px; }
-.tabuleiro { display: grid; grid-template-columns: 1.4fr repeat(9, 1fr) 1.4fr; grid-template-rows: 1.4fr repeat(9, 1fr) 1.4fr; gap: 3px; aspect-ratio: 1; max-height: calc(100vh - 32px); margin: 0 auto; width: 100%; }
-.sq { background: #e8f0e4; color: #111; border-radius: 4px; position: relative; overflow: hidden; display: flex; flex-direction: column; font-size: clamp(7px, .75vw, 12px); line-height: 1.1; }
+.tv-layout { display: grid; grid-template-columns: minmax(0, 1fr) min(26rem, 34vw); grid-template-columns: minmax(0, calc(100vh - 2rem)) min(26rem, 34vw); justify-content: center; gap: 1rem; height: 100vh; padding: 1rem; }
+.tabuleiro { display: grid; grid-template-columns: 1.4fr repeat(9, 1fr) 1.4fr; grid-template-rows: 1.4fr repeat(9, 1fr) 1.4fr; gap: 3px; aspect-ratio: 1;
+  width: 100%; width: min(100%, calc(100vh - 2rem)); max-height: calc(100vh - 2rem); margin: 0 auto; align-self: center; container-type: inline-size; position: relative; }
+.casas { display: contents; }
+.sq { background: #e8f0e4; color: #111; border-radius: 4px; position: relative; overflow: hidden; display: flex; flex-direction: column; font-size: clamp(7px, .75vw, 12px); font-size: clamp(6px, 1.15cqw, 26px); line-height: 1.1; }
 .sq .faixa { height: 18%; min-height: 6px; }
-.sq .nome { padding: 2px 3px; font-weight: 700; }
-.sq .preco { padding: 0 3px; font-size: .9em; color: #333; }
-.sq .dono { position: absolute; right: 2px; bottom: 2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+.sq .nome { padding: .2em .3em; font-weight: 700; }
+.sq .preco { padding: 0 .3em; font-size: .9em; color: #333; }
+.sq .dono { position: absolute; right: .2em; bottom: .2em; width: 1.1em; height: 1.1em; border-radius: 50%; border: 2px solid #fff; }
 .sq .predios { padding: 0 3px; font-size: 1.05em; }
 .sq .hip { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, #0000 0 6px, #0003 6px 12px); }
-.sq .pecas { position: absolute; left: 2px; right: 16px; bottom: 2px; display: flex; flex-wrap: wrap-reverse; gap: 1px; align-items: flex-end; }
-/* Peões encolhem quando dividem a casa (todos cabem) e voltam ao normal quando ficam sozinhos */
+.sq .pecas { position: absolute; left: .15em; right: 1.4em; bottom: .15em; display: flex; flex-wrap: wrap-reverse; gap: 1px; align-items: flex-end; }
+/* Peões encolhem quando dividem a casa (todos cabem) e voltam ao normal quando ficam sozinhos.
+   cqw aqui é a largura da própria casa. */
 .sq { container-type: inline-size; }
 .sq .pecas .avatar.p { transition: width .4s, height .4s; }
-.sq .pecas.q1 .avatar.p { width: 26px; height: 26px; width: min(26px, 34cqw); height: min(26px, 34cqw); }
-.sq .pecas.q2 .avatar.p { width: 22px; height: 22px; width: min(24px, 30cqw); height: min(24px, 30cqw); font-size: .6rem; }
-.sq .pecas.q4 .avatar.p { width: 17px; height: 17px; width: min(20px, 24cqw); height: min(20px, 24cqw); font-size: .5rem; border-width: 1px; }
-.sq .pecas.q6 .avatar.p { width: 14px; height: 14px; width: min(17px, 20cqw); height: min(17px, 20cqw); font-size: .4rem; border-width: 1px; }
-.sq .pecas.q8 .avatar.p { width: 12px; height: 12px; width: min(15px, 17cqw); height: min(15px, 17cqw); font-size: 0; border-width: 1px; }
+.sq .pecas.q1 .avatar.p { width: 26px; height: 26px; width: 36cqw; height: 36cqw; }
+.sq .pecas.q2 .avatar.p { width: 22px; height: 22px; width: 31cqw; height: 31cqw; font-size: .6rem; }
+.sq .pecas.q4 .avatar.p { width: 17px; height: 17px; width: 25cqw; height: 25cqw; font-size: .5rem; border-width: 1px; }
+.sq .pecas.q6 .avatar.p { width: 14px; height: 14px; width: 21cqw; height: 21cqw; font-size: .4rem; border-width: 1px; }
+.sq .pecas.q8 .avatar.p { width: 12px; height: 12px; width: 18cqw; height: 18cqw; font-size: 0; border-width: 1px; }
 .sq.canto { background: #cfe3c6; justify-content: center; text-align: center; }
 .sq.esp { background: #f5f0d8; }
-.centro { grid-column: 2 / 11; grid-row: 2 / 11; background: radial-gradient(circle, #14532d, #052e16); border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2%; color: #fff; }
-.centro .titulo { font-size: clamp(16px, 2.6vw, 44px); font-weight: 900; letter-spacing: 1px; color: var(--gold); text-shadow: 0 3px 0 #000; }
-.centro .dadosTv { font-size: clamp(28px, 5vw, 90px); margin: 2% 0; }
-.centro .evento { font-size: clamp(12px, 1.3vw, 22px); max-width: 90%; }
-.lado { overflow: auto; display: flex; flex-direction: column; gap: 12px; }
-.lado .card { margin: 0; }
-.jog-tv { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; background: var(--card2); margin-bottom: 6px; }
+
+/* Centro do tabuleiro: fotos do RS passando ao fundo e, por cima, só o jogador da vez */
+.centro-fundo, .centro { grid-column: 2 / 11; grid-row: 2 / 11; border-radius: 8px; }
+.centro-fundo { position: relative; overflow: hidden; background: #052e16; }
+.cf-padrao { position: absolute; inset: 0; background:
+  radial-gradient(circle at 50% 45%, #166534 0%, #052e16 70%),
+  repeating-linear-gradient(45deg, rgba(250,204,21,.05) 0 2px, transparent 2px 26px); background-blend-mode: overlay; }
+.cf-foto { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transform: scale(1.04);
+  transition: opacity 2s ease, transform 12s linear; }
+.cf-foto.visivel { opacity: 1; transform: scale(1.16); }
+/* Véu escuro: deixa o jogador sempre legível, qualquer que seja a foto */
+.centro-fundo::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 46%, rgba(2,20,10,.30) 0%, rgba(2,20,10,.62) 55%, rgba(2,20,10,.88) 100%); }
+.cf-legenda { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 1.6cqw 2cqw; text-align: center; color: #fde68a;
+  font: 700 clamp(10px, 1.5cqw, 30px) system-ui, sans-serif; text-shadow: 0 2px 6px #000; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+.cf-legenda span { display: block; font-size: .6em; font-weight: 500; color: #cbd5e1; opacity: .8; margin-top: .2em; }
+.centro { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3%; color: #fff; pointer-events: none; }
+.centro .titulo { font-size: clamp(16px, 2.6vw, 44px); font-size: clamp(14px, 5.2cqw, 110px); font-weight: 900; letter-spacing: .04em; color: var(--gold); text-shadow: 0 .06em 0 #000, 0 0 .6em rgba(0,0,0,.6); line-height: 1; }
+.cv-jogador { display: flex; flex-direction: column; align-items: center; margin-top: 3cqw; }
+.cv-anel { position: relative; border-radius: 50%; padding: .9cqw; background: var(--cor); box-shadow: 0 0 0 .5cqw rgba(255,255,255,.85), 0 0 4cqw var(--cor); animation: cvPulsa 2.4s ease-in-out infinite; }
+.cv-anel .avatar.g { width: 120px; height: 120px; width: 21cqw; height: 21cqw; font-size: 8cqw; border-width: .5cqw; }
+@keyframes cvPulsa { 50% { box-shadow: 0 0 0 .5cqw rgba(255,255,255,.85), 0 0 8cqw var(--cor); transform: scale(1.04); } }
+.cv-rotulo { margin-top: 2.2cqw; font-size: clamp(11px, 2.2cqw, 46px); color: #e2e8f0; text-shadow: 0 2px 6px #000; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.cv-nome { font-size: clamp(18px, 7cqw, 150px); font-weight: 900; line-height: 1.05; max-width: 64cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 .05em 0 #000, 0 0 .4em rgba(0,0,0,.7); }
+.cv-tag { margin-top: 1.6cqw; padding: .5cqw 1.8cqw; border-radius: 999px; background: rgba(15,23,42,.85); border: 2px solid var(--gold); font-size: clamp(11px, 2cqw, 40px); font-weight: 800; }
+.cv-convite { margin-top: 2cqw; font-size: clamp(11px, 2.2cqw, 44px); color: #e2e8f0; text-shadow: 0 2px 6px #000; }
+.cv-endereco { font-size: clamp(14px, 3.6cqw, 72px); font-weight: 900; margin: 1cqw 0 .6cqw; text-shadow: 0 2px 8px #000; }
+.centro .qr { width: 180px; height: 180px; width: 24cqw; height: 24cqw; padding: 1cqw; margin-top: 1.5cqw; }
+
+/* Painel lateral: tamanhos em rem (acompanham a tela); o histórico mostra o que couber */
+.lado { overflow: hidden; display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+.lado .card { margin: 0; padding: .9rem; border-radius: .9rem; }
+.lado h2 { font-size: 1.15rem; margin-bottom: .5rem; }
+#painelLog { flex: 1; min-height: 0; overflow: hidden; }
+#painelLog .log { font-size: .95rem; max-height: none; overflow: hidden; }
+#painelLog .log div { padding: .4rem 0; }
+.jog-tv { display: flex; gap: .6rem; align-items: center; padding: .45rem .6rem; border-radius: .7rem; background: var(--card2); margin-bottom: .4rem; font-size: 1rem; }
+.jog-tv .avatar { width: 2.7rem; height: 2.7rem; border-width: .18rem; font-size: 1rem; }
+.jog-tv > div:nth-child(2) { min-width: 0; }
+.jog-tv strong { display: inline-block; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.jog-tv .mut { font-size: .8rem; }
 .jog-tv.vez { outline: 3px solid var(--gold); }
 .jog-tv.falido { opacity: .4; }
-.jog-tv .val { margin-left: auto; text-align: right; font-weight: 800; }
+.jog-tv .val { margin-left: auto; text-align: right; font-weight: 800; white-space: nowrap; }
+.jog-tv .val .saldo { font-size: 1.35rem; letter-spacing: 0; }
 .qr { background: #fff; padding: 8px; border-radius: 10px; width: 180px; height: 180px; }
-.qr img, .qr svg { width: 100%; height: 100%; }
-@media (max-width: 900px) {
+.qr img, .qr svg { width: 100%; height: 100%; display: block; }
+.tv-som { font-size: .9rem; }
+/* Tela em pé (ou muito estreita): tabuleiro em cima, painel embaixo */
+@media (max-aspect-ratio: 1/1) {
+  html.tv { font-size: clamp(9px, 2.2vw, 30px); }
   body.tv { overflow: auto; height: auto; }
   .tv-layout { grid-template-columns: 1fr; height: auto; }
+  .tabuleiro { width: min(100%, 92vh); max-height: none; }
+  #painelLog { max-height: 40vh; }
 }
 
 /* ---------- Tela do jogador: perfil, regras e compra ---------- */
@@ -392,10 +440,6 @@ button.grande { width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 800
 .tn-dados { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .tn-dados input { padding: 6px 8px; }
 .tn-dados .row > * { flex: none; }
-/* TV: carta de Notícias sorteada */
-.tv-noticia { margin: 6px auto 10px; max-width: 260px; animation: tvNoticia .5s ease-out; }
-.tv-noticia .bi-carta-sorte { transform: scale(.9); transform-origin: top center; }
-@keyframes tvNoticia { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* ---------- Reações e animações ---------- */
 #biFx { position: fixed; inset: 0; pointer-events: none; z-index: 9000; overflow: hidden; }
 .fx-p { position: absolute; line-height: 1; will-change: transform, opacity; }
@@ -496,7 +540,7 @@ body.fx-tremer { animation: fxTremer .1s linear 6; }
 .fx-dados-par { display: flex; gap: calc(var(--t) * .55); justify-content: center; perspective: 900px; padding: calc(var(--t) * .25) calc(var(--t) * .2) calc(var(--t) * .1); }
 .fx-dados { --t: min(11rem, 28vw); transition: opacity .5s, transform .5s; }
 /* TV: enquanto os dados rolam e o peão anda, o resultado não aparece antes da hora */
-body.jogada .centro .dadosTv, body.jogada .centro .evento, body.jogada .tv-noticia, body.jogada #painelLog .log { visibility: hidden; }
+body.jogada #painelLog .log { visibility: hidden; }
 .fx-dados.saindo { opacity: 0; transform: translate(-50%, -50%) scale(.85); }
 .fx-dados-total { font: 900 2.2rem system-ui, sans-serif; color: #fbbf24; min-height: 2.4rem; }
 .fx-dados.parou .fx-dados-total { animation: fxPara .4s ease-out; }

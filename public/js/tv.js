@@ -1,8 +1,56 @@
 /* Tela da TV: tabuleiro em tempo real, ranking, últimas jogadas e efeitos. Página: public/tv.html (usa /common.js). */
   (() => {
     const tab = document.getElementById('tab');
+    const casasEl = document.getElementById('casas');
+    const centroEl = document.getElementById('centro');
+    const fundoEl = document.getElementById('centroFundo');
     const painelJogadores = document.getElementById('painelJogadores');
     const painelLog = document.getElementById('painelLog');
+    const ultimoHtml = { casas: null, centro: null };
+
+    /*
+     * Fundo do centro do tabuleiro: as fotos das casas (lugares do RS) passando devagar,
+     * com zoom lento e a legenda do lugar. Sem fotos na edição, um fundo verde com textura.
+     */
+    const TROCA_FOTO_MS = 9000;
+    let fotosFundo = [];
+    let idxFoto = -1;
+    let timerFundo = null;
+    let chaveFotos = null;
+    function atualizarFundo(s) {
+      const fotos = s.edicao.casas.filter((c) => c.imagem).map((c) => ({ src: c.imagem, nome: c.nome, cidade: c.cidade, credito: c.fotoCredito }));
+      const chave = fotos.map((f) => f.src).join('|');
+      if (chave === chaveFotos) return;
+      chaveFotos = chave;
+      clearInterval(timerFundo);
+      fundoEl.innerHTML = '<div class="cf-padrao"></div>';
+      // Ordem embaralhada: cada partida começa por um lugar diferente
+      fotosFundo = fotos.map((f) => [Math.random(), f]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      idxFoto = -1;
+      if (!fotosFundo.length) return;
+      proximaFoto();
+      timerFundo = setInterval(proximaFoto, TROCA_FOTO_MS);
+    }
+    function proximaFoto() {
+      idxFoto = (idxFoto + 1) % fotosFundo.length;
+      const f = fotosFundo[idxFoto];
+      const img = new Image();
+      img.onload = () => {
+        const camada = document.createElement('div');
+        camada.className = 'cf-foto';
+        camada.style.backgroundImage = `url("${img.src}")`;
+        camada.innerHTML = `<div class="cf-legenda">📍 ${BI.esc(f.nome)}${f.cidade ? ` · ${BI.esc(f.cidade)}` : ''}${f.credito ? `<span>${BI.esc(f.credito)}</span>` : ''}</div>`;
+        fundoEl.appendChild(camada);
+        void camada.offsetWidth; // aplica o estado inicial antes de começar a aparecer
+        camada.classList.add('visivel');
+        fundoEl.querySelectorAll('.cf-foto').forEach((a) => {
+          if (a === camada) return;
+          a.classList.remove('visivel');
+          setTimeout(() => a.remove(), 2500);
+        });
+      };
+      img.src = f.src;
+    }
 
     /*
      * A TV mostra cada jogada em ordem cronológica: dados → peão andando → casa → ação da casa.
@@ -47,7 +95,6 @@
     function render(s) {
       const casas = s.edicao.casas;
       const vezDe = s.jogadores.find((j) => j.id === s.turno.jogadorId);
-      const ultimo = s.log[s.log.length - 1];
       let squares = '';
 
       casas.forEach((c, i) => {
@@ -76,40 +123,37 @@
       let centroHtml = `<div class="titulo">BANCO TCHÊ</div>`;
       if (s.fase === 'lobby') {
         centroHtml += `
-          <p class="mut" style="color:#e2e8f0">Aponte a câmera do celular para entrar:</p>
+          <div class="cv-convite">Aponte a câmera do celular para entrar:</div>
           ${s.temQr ? `<div class="qr"><img src="/api/qr.svg" alt="QR Code"></div>` : ''}
-          ${BI.enderecoHTML(s, '1.4rem')}
-          <div class="mut" style="color:#cbd5e1;margin-top:4px">${s.jogadores.length} jogador(es) conectado(s)</div>
+          <div class="cv-endereco">${BI.esc(s.urlNome || s.url)}</div>
+          <div class="cv-rotulo">${s.jogadores.length} jogador(es) conectado(s)</div>
         `;
       } else if (s.fase === 'encerrada') {
         const venc = s.jogadores.find((j) => j.id === s.vencedor);
         centroHtml += `
-          <div style="margin:12px 0">${BI.avatarHTML(venc, 'g')}</div>
-          <div style="font-size:1.8rem;font-weight:900;color:var(--gold)">🏆 ${BI.esc(venc?.nome || 'Fim de jogo')}</div>
-          <div class="evento">${BI.fmt(venc?.patrimonio || 0)} em patrimônio</div>
+          <div class="cv-jogador" style="--cor:${BI.esc(venc?.cor || '#facc15')}">
+            <div class="cv-anel">${BI.avatarHTML(venc, 'g')}</div>
+            <div class="cv-rotulo">🏆 Vencedor</div>
+            <div class="cv-nome">${BI.esc(venc?.nome || 'Fim de jogo')}</div>
+          </div>
         `;
       } else {
-        const dados = s.turno.dados;
-        // A carta fica no centro por um tempo depois que a jogada foi revelada
-        const un = s.ultimaNoticia;
-        const noticiaVisivel = un && BI.agoraServidor() - Math.max(un.em, (s.revelar && s.revelar.tv) || 0) < 20000;
+        // Só quem vai jogar, em destaque (dados, cartas e mensagens aparecem nas animações)
         centroHtml += `
-          <div style="margin-top:8px;display:flex;align-items:center;gap:10px">
-            ${BI.avatarHTML(vezDe, 'g')}
-            <div style="text-align:left">
-              <div style="font-size:.9rem;color:#cbd5e1">Rodada ${s.rodada} · Vez de</div>
-              <div style="font-size:1.5rem;font-weight:800">${BI.esc(vezDe?.nome || '—')}</div>
-            </div>
+          <div class="cv-jogador" style="--cor:${BI.esc(vezDe?.cor || '#facc15')}">
+            <div class="cv-anel">${BI.avatarHTML(vezDe, 'g')}</div>
+            <div class="cv-rotulo">Rodada ${s.rodada} · é a vez de</div>
+            <div class="cv-nome">${BI.esc(vezDe?.nome || '—')}</div>
+            ${vezDe?.preso ? '<div class="cv-tag">⛓️ Na Prisão</div>' : ''}
           </div>
-          <div class="dadosTv">${!dados ? '🎲 🎲' : s.turno.porTotal ? `➡️ ${dados[0] + dados[1]}${dados[0] === dados[1] ? ' 🎯' : ''}` : `${BI.DADOS_EMOJI[dados[0]]} ${BI.DADOS_EMOJI[dados[1]]}`}</div>
-          ${noticiaVisivel ? `<div class="tv-noticia"><div style="font-weight:800;margin-bottom:6px">📰 ${BI.esc(s.jogadores.find((j) => j.id === un.jogadorId)?.nome || '')} tirou:</div>${BI.cartaSorteHTML(un.carta, s.edicao.nomeCartas)}</div>` : ''}
-          ${s.vistoria ? `<div class="tag vez" style="margin-bottom:8px;font-size:1rem">${BI.esc(BI.textoVistoria(s))}</div>` : ''}
-          ${s.regras.estacionamentoAcumula && s.pote > 0 ? `<div class="tag vez" style="margin-bottom:8px">Parada Livre: ${BI.fmt(s.pote)}</div>` : ''}
-          <div class="evento">${BI.esc(ultimo?.msg || '')}</div>
+          ${s.vistoria ? `<div class="cv-tag">${BI.esc(BI.textoVistoria(s))}</div>` : ''}
         `;
       }
 
-      tab.innerHTML = squares + `<div class="centro">${centroHtml}</div>`;
+      // Só redesenha o que mudou (evita reiniciar as animações do centro a cada atualização)
+      if (squares !== ultimoHtml.casas) casasEl.innerHTML = ultimoHtml.casas = squares;
+      if (centroHtml !== ultimoHtml.centro) centroEl.innerHTML = ultimoHtml.centro = centroHtml;
+      atualizarFundo(s);
 
       const ranking = [...s.jogadores].sort((a, b) => (a.falido - b.falido) || (b.patrimonio - a.patrimonio));
       painelJogadores.innerHTML = `

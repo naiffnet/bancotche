@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="tv">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +8,15 @@
 </head>
 <body class="tv">
   <div class="tv-layout">
-    <div class="tabuleiro" id="tab"></div>
+    <div class="tabuleiro" id="tab">
+      <!-- Fundo do centro (fotos do RS) fica fora do redesenho: as fotos não reiniciam a cada atualização -->
+      <div class="centro-fundo" id="centroFundo"></div>
+      <div id="casas" class="casas"></div>
+      <div class="centro" id="centro"></div>
+    </div>
     <div class="lado">
       <div class="card" id="painelJogadores"></div>
-      <div class="card" id="painelLog" style="flex:1;overflow:auto"></div>
+      <div class="card" id="painelLog"></div>
     </div>
   </div>
   <script src="/common.js"></script>
